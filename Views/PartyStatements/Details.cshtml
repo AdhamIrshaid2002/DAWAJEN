@@ -1,0 +1,159 @@
+@model Dawajen.ViewModels.PartyStatementViewModel
+@{
+    ViewData["Title"] = "كشف حركات الذمم";
+    bool customer = Model.AccountType == "Customer";
+    string typeName = customer ? "العميل" : "المورد";
+    string balanceLabel = customer ? "صافي المستحق من العميل ضمن الحركات المشمولة" : "صافي المستحق للمورد ضمن الحركات المشمولة";
+    string resultNote = Model.ClosingMovement > 0m
+        ? (customer ? "مبلغ مستحق من العميل (وفق الحركات المشمولة)" : "مبلغ مستحق للمورد (وفق الحركات المشمولة)")
+        : Model.ClosingMovement < 0m
+            ? "رصيد عكسي/دفعة زائدة ضمن الحركات المشمولة، يحتاج مراجعة"
+            : "صافي الحركات المشمولة متعادل";
+}
+<style>
+    .party-statement { direction: rtl; color:#1a3528; }
+    .party-statement .hero { background:linear-gradient(120deg,#103d2e,#197347); color:#fff; border-radius:20px; padding:25px; }
+    .party-statement .panel { background:#fff; border:1px solid #e4ede8; border-radius:16px; }
+    .party-statement .balance-card { background:#f2faf4; border:1px solid #cce8d4; border-radius:13px; padding:16px 20px; }
+    .party-statement td, .party-statement th { vertical-align:middle; }
+    @@media print {
+        .party-statement .no-print, nav, footer { display:none !important; }
+        .party-statement .hero { background:#fff !important; color:#000 !important; border:1px solid #bbb; }
+        .party-statement .panel { border:0; }
+        .party-statement a { color:#000 !important; text-decoration:none; }
+    }
+</style>
+<div class="container py-4 party-statement">
+    <div class="hero mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <div class="small mb-2">DAWAJEN / FINANCE</div>
+            <h2 class="fw-bold mb-2">كشف حركات ذمم @typeName</h2>
+            <div>@Model.PartyName</div>
+        </div>
+        <div class="no-print d-flex gap-2 flex-wrap">
+            <button type="button" class="btn btn-light" onclick="window.print()">طباعة</button>
+            <a asp-controller="PartyOpeningBalances" asp-action="Create"
+               asp-route-partyId="@Model.PartyId" asp-route-direction="@Model.AccountType"
+               class="btn btn-outline-light">+ رصيد افتتاحي</a>
+            <a asp-controller="Parties" asp-action="Details" asp-route-id="@Model.PartyId"
+               class="btn btn-outline-light">العودة للجهة</a>
+        </div>
+    </div>
+
+    <div class="alert alert-warning">
+        <strong>تنبيه محاسبي:</strong>
+        يجمع هذا الكشف الأرصدة الافتتاحية للجهة وسندات القبض أو الصرف المرتبطة بها، مع قيود عكسها.
+        لا يشمل حالياً الفواتير أو القيود اليومية اليدوية غير المربوطة بالجهة، ولا يثبت وحده إجمالي الذمة النهائية.
+        تأكد من عدم تسجيل الدين نفسه مرتين قبل اعتماد الأرقام.
+    </div>
+    @if (ViewBag.IncompleteReversalWarning != null)
+    {
+        <div class="alert alert-danger">@ViewBag.IncompleteReversalWarning</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <form asp-controller="PartyStatements" asp-action="Details" method="get" class="panel p-3 mb-4 no-print">
+        <input type="hidden" name="id" value="@Model.PartyId" />
+        <input type="hidden" name="type" value="@Model.AccountType" />
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="fromDate" class="form-label">من تاريخ</label>
+                <input id="fromDate" type="date" class="form-control" name="from" value="@(Model.From?.ToString("yyyy-MM-dd"))" />
+            </div>
+            <div class="col-md-4">
+                <label for="toDate" class="form-label">إلى تاريخ</label>
+                <input id="toDate" type="date" class="form-control" name="to" value="@(Model.To?.ToString("yyyy-MM-dd"))" />
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-success">عرض</button>
+                <a class="btn btn-outline-secondary" asp-controller="PartyStatements" asp-action="Details"
+                   asp-route-id="@Model.PartyId" asp-route-type="@Model.AccountType">إلغاء التصفية</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="panel p-3 p-md-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-success">
+                    <tr>
+                        <th>التاريخ</th>
+                        <th>المرجع</th>
+                        <th>نوع الحركة</th>
+                        <th>البيان</th>
+                        <th class="text-end">مدين</th>
+                        <th class="text-end">دائن</th>
+                        <th class="text-end">صافي المستحق التراكمي</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Rows.Any())
+                    {
+                        <tr><td colspan="7" class="text-center text-muted py-4">لا توجد حركات ضمن الفترة المحددة.</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr>
+                                <td>@row.Date.ToString("yyyy-MM-dd")</td>
+                                <td>
+                                    @if (row.SourceType == "Voucher")
+                                    {
+                                        <a asp-controller="CashVouchers" asp-action="Details" asp-route-id="@row.SourceId">@row.VoucherNumber</a>
+                                    }
+                                    else if (row.SourceType == "Invoice")
+                                    {
+                                        <a asp-controller="Invoices" asp-action="Details" asp-route-id="@row.SourceId">@row.VoucherNumber</a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="PartyOpeningBalances" asp-action="Index">@row.VoucherNumber</a>
+                                    }
+                                </td>
+                                <td>
+                                    @if (row.IsReversal)
+                                    {
+                                        <span class="badge bg-secondary">عكس / إلغاء</span>
+                                    }
+                                    else if (row.SourceType == "PartyOpeningBalance")
+                                    {
+                                        <span class="badge bg-primary">رصيد افتتاحي</span>
+                                    }
+                                    else if (row.SourceType == "Invoice")
+                                    {
+                                        <span class="badge bg-info text-dark">@(customer ? "فاتورة مبيعات" : "فاتورة مشتريات")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">@(customer ? "سند قبض" : "سند صرف")</span>
+                                    }
+                                </td>
+                                <td>@row.Description</td>
+                                <td class="text-end">@row.Debit.ToString("N2")</td>
+                                <td class="text-end">@row.Credit.ToString("N2")</td>
+                                <td class="text-end fw-bold">@row.RunningMovement.ToString("N2") ₪</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="row g-3 my-2">
+            <div class="col-md-4"><div class="small text-muted">صافي الحركات قبل بداية الفترة</div><strong>@Model.OpeningMovement.ToString("N2") ₪</strong></div>
+            <div class="col-md-4"><div class="small text-muted">إجمالي المدين خلال الفترة</div><strong>@Model.Rows.Sum(x => x.Debit).ToString("N2") ₪</strong></div>
+            <div class="col-md-4"><div class="small text-muted">إجمالي الدائن خلال الفترة</div><strong>@Model.Rows.Sum(x => x.Credit).ToString("N2") ₪</strong></div>
+        </div>
+        <hr />
+        <div class="balance-card d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <strong>@balanceLabel</strong>
+                <div class="small text-muted mt-1">@resultNote</div>
+            </div>
+            <span class="fs-4 fw-bold">@Model.ClosingMovement.ToString("N2") ₪</span>
+        </div>
+    </div>
+</div>

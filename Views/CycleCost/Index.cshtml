@@ -1,0 +1,58 @@
+@model Dawajen.ViewModels.CycleCostViewModel
+@{
+    ViewData["Title"] = "تكلفة وربحية دورة التربية";
+}
+<style>
+.cost-page{direction:rtl;color:#193d2b;font-family:'Segoe UI',Tahoma,sans-serif}
+.cost-hero{background:linear-gradient(115deg,#103b2c,#197648);color:white;padding:28px;border-radius:20px;margin-bottom:22px}
+.cost-hero h1{font-size:1.65rem;font-weight:800;margin:0 0 10px}
+.cost-panel{border:1px solid #e1ece5;border-radius:17px;padding:22px;background:#fff;margin-bottom:18px;box-shadow:0 5px 20px #123d2510}
+.cost-kpi{display:block;font-size:1.5rem;color:#135e38;font-weight:800;margin-top:6px;overflow-wrap:anywhere}
+.cost-label{color:#5f776b;font-size:.89rem}
+.cost-section{color:#176037;font-weight:800;font-size:1.12rem;margin-bottom:16px}
+.cost-page .table thead th{background:#edf7ef;color:#286344}
+@@media print{.cost-no-print{display:none!important}.cost-panel{box-shadow:none;break-inside:avoid}.cost-hero{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+<div class="container py-4 cost-page">
+  <div class="cost-hero"><h1>تكلفة الإنتاج وربحية الدورة</h1><p class="mb-0">تقرير تشغيلي للمتابعة، دون إنشاء قيود محاسبية أو تغيير المخزون.</p></div>
+  <div class="cost-panel cost-no-print">
+    <form method="get" asp-controller="CycleCost" asp-action="Index" class="row g-3 align-items-end">
+      <div class="col-md-8"><label class="form-label" for="cycleId">اختر دورة التربية</label>
+        <select class="form-select" id="cycleId" name="cycleId" required>
+          @foreach(var c in Model.Cycles){<option value="@c.Value" selected="@(Model.CycleId?.ToString()==c.Value)">@c.Text</option>}
+        </select></div>
+      <div class="col-md-4 d-flex gap-2"><button class="btn btn-success" type="submit">عرض التقرير</button><button class="btn btn-outline-success" type="button" onclick="window.print()">طباعة / PDF</button></div>
+    </form>
+  </div>
+  @if (!Model.CycleId.HasValue) {<div class="cost-panel">لا توجد دورات تربية مسجّلة.</div>}
+  else
+  {
+    <div class="cost-panel"><h2 class="cost-section mb-1">@Model.CycleName</h2><span class="cost-label">حالة الدورة: @Model.CycleStatus</span></div>
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-lg-3"><div class="cost-panel h-100"><span class="cost-label">إجمالي الإيرادات المرتبطة بالدورة</span><strong class="cost-kpi">@Model.TotalRevenue.ToString("N2") ₪</strong></div></div>
+      <div class="col-6 col-lg-3"><div class="cost-panel h-100"><span class="cost-label">تكلفة مواد مصروفة للدورة</span><strong class="cost-kpi">@Model.StockConsumptionCost.ToString("N2") ₪</strong></div></div>
+      <div class="col-6 col-lg-3"><div class="cost-panel h-100"><span class="cost-label">خدمات ومشتريات غير مخزنية</span><strong class="cost-kpi">@Model.DirectNonStockCost.ToString("N2") ₪</strong></div></div>
+      <div class="col-6 col-lg-3"><div class="cost-panel h-100"><span class="cost-label">هامش تشغيلي أولي (غير معتمد)</span><strong class="cost-kpi">@Model.IndicativeMargin.ToString("N2") ₪</strong></div></div>
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-4"><div class="cost-panel h-100"><span class="cost-label">الطيور الابتدائية / النافقة / المباعة</span><strong class="cost-kpi">@Model.InitialChicks.ToString("N0") / @Model.Mortality.ToString("N0") / @Model.SoldBirds.ToString("N0")</strong><small>المتبقي المحسوب: @Model.BirdsAvailable.ToString("N0")</small></div></div>
+      <div class="col-md-4"><div class="cost-panel h-100"><span class="cost-label">التكلفة المسجلة ÷ الطيور المباعة</span><strong class="cost-kpi">@(Model.CostPerBirdSold?.ToString("N2") ?? "—") ₪</strong><small>مؤشر غير نهائي، يتغير خلال الدورة</small></div></div>
+      <div class="col-md-4"><div class="cost-panel h-100"><span class="cost-label">التكلفة المسجلة ÷ الوزن المباع التقديري</span><strong class="cost-kpi">@(Model.EstimatedCostPerKg?.ToString("N2") ?? "—") ₪/كغم</strong><small>آخر متوسط وزن: @(Model.AvgWeightKg?.ToString("N3") ?? "غير متوفر") كغم، وليس وزن البيع الفعلي</small></div></div>
+    </div>
+    <div class="cost-panel">
+      <h3 class="cost-section">مصادر التكلفة المسجلة</h3>
+      <div class="table-responsive"><table class="table table-hover"><thead><tr><th>المصدر</th><th>البيان</th><th>القيمة (₪)</th></tr></thead><tbody>
+        @foreach(var r in Model.CostRows){<tr><td>@r.Source</td><td>@r.Name</td><td>@r.Amount.ToString("N2")</td></tr>}
+        @if(Model.CostRows.Count==0){<tr><td colspan="3" class="text-muted">لا توجد تكاليف مرتبطة بالدورة بعد.</td></tr>}
+      </tbody><tfoot><tr class="fw-bold"><td colspan="2">الإجمالي التشغيلي المسجل</td><td>@Model.RecordedOperatingCost.ToString("N2") ₪</td></tr></tfoot></table></div>
+      <p class="small text-muted mb-0">عدد حركات الصرف: @Model.StockIssueCount — عدد بنود الخدمات: @Model.NonStockLineCount — استبعاد @Model.ExcludedSaleStockIssues حركات بيع مخزني، لمنع خلط تكلفة البضاعة المباعة بتكلفة التربية.</p>
+    </div>
+    <div class="cost-panel"><h3 class="cost-section">تفسير الإيرادات</h3>
+      <div class="d-flex justify-content-between mb-2"><span>بيع الدجاج الحي من الدورة</span><strong>@Model.LiveBirdSalesRevenue.ToString("N2") ₪</strong></div>
+      <div class="d-flex justify-content-between"><span>مبيعات أخرى مرتبطة بالدورة</span><strong>@Model.OtherSalesRevenue.ToString("N2") ₪</strong></div>
+    </div>
+    <div class="alert alert-warning"><strong>تنبيهات دقة التقرير</strong><ul class="mb-0 mt-2">
+      @foreach(var warning in Model.Warnings){<li>@warning</li>}
+    </ul></div>
+  }
+</div>

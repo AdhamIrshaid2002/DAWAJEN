@@ -1,0 +1,360 @@
+﻿@model List<Dawajen.Models.AccountingAccount>
+
+@{
+    ViewData["Title"] = "شجرة الحسابات";
+
+    int? parentId = ViewBag.ParentId;
+    int? parentParentId = ViewBag.ParentParentId;
+
+    string parentName = ViewBag.ParentName ?? "الحسابات الرئيسية";
+    string barnName = ViewBag.BarnName ?? "البركس";
+
+    var breadcrumbs =
+        ViewBag.Breadcrumbs as
+        List<Dawajen.Models.AccountingAccount>
+        ?? new List<Dawajen.Models.AccountingAccount>();
+
+    int folders = ViewBag.FolderCount ?? 0;
+    int accounts = ViewBag.AccountCount ?? 0;
+}
+
+<style>
+    .tree-page {
+        direction: rtl;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    .tree-hero {
+        background: linear-gradient(125deg, #14532d, #15803d);
+        color: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 24px;
+    }
+
+    .tree-panel {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 24px;
+    }
+
+    .tree-breadcrumb {
+        background: #f8fafc;
+        padding: 14px 18px;
+        border-radius: 12px;
+        margin-bottom: 22px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .tree-breadcrumb a {
+            text-decoration: none;
+            color: #15803d;
+            font-weight: 600;
+        }
+
+    .tree-item {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 18px;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        text-decoration: none;
+        color: #1e293b;
+        margin-bottom: 12px;
+        transition: all .2s ease;
+    }
+
+        .tree-item:hover {
+            background: #f0fdf4;
+            border-color: #86efac;
+            color: #14532d;
+            transform: translateY(-2px);
+        }
+
+    .tree-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .tree-folder-icon {
+        background: #dcfce7;
+    }
+
+    .tree-account-icon {
+        background: #dbeafe;
+    }
+
+    .tree-item-body {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .tree-item-title {
+        font-size: 17px;
+        font-weight: 750;
+        margin-bottom: 4px;
+    }
+
+    .tree-item-code {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .tree-item-arrow {
+        font-size: 24px;
+        color: #94a3b8;
+    }
+
+    .tree-empty {
+        padding: 45px 20px;
+        text-align: center;
+        color: #64748b;
+        background: #f8fafc;
+        border-radius: 14px;
+        border: 1px dashed #cbd5e1;
+    }
+
+    .tree-stat {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 14px 20px;
+    }
+
+    @@media (max-width: 768px) {
+        .tree-hero {
+            padding: 22px;
+        }
+
+        .tree-panel {
+            padding: 15px;
+        }
+
+        .tree-item {
+            padding: 13px;
+            gap: 10px;
+        }
+
+        .tree-item-title {
+            font-size: 15px;
+        }
+    }
+</style>
+
+<div class="container py-4 tree-page">
+
+    <!-- Header -->
+    <div class="tree-hero">
+        <div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-3">
+
+            <div>
+                <div class="small mb-2"
+                     style="color:#bbf7d0;">
+                    DAWAJEN | ACCOUNTING
+                </div>
+
+                <h2 class="fw-bold mb-2">
+                    شجرة الحسابات
+                </h2>
+
+                <p class="mb-0">
+                    البركس:
+                    <strong>@barnName</strong>
+                </p>
+            </div>
+
+            <a asp-action="Create"
+               asp-route-parentId="@parentId"
+               class="btn btn-light fw-bold">
+                + إضافة حساب فرعي
+            </a>
+
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    <!-- Main Content -->
+    <div class="tree-panel shadow-sm">
+
+        <!-- Breadcrumb -->
+        <div class="tree-breadcrumb">
+
+            <a asp-action="Index">
+                الرئيسية
+            </a>
+
+            @foreach (var node in breadcrumbs)
+            {
+                <span class="text-muted">‹</span>
+
+                <a asp-action="Index"
+                   asp-route-parentId="@node.Id">
+                    @node.Name
+                </a>
+            }
+
+        </div>
+
+        <!-- Current Folder -->
+        <div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-3 mb-4">
+
+            <div>
+                <h4 class="fw-bold text-success mb-1">
+                    @parentName
+                </h4>
+
+                <p class="text-muted mb-0">
+                    اختر حساباً للدخول إليه
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <div class="tree-stat">
+                    <strong>@folders</strong>
+                    <span class="text-muted">مجلد</span>
+                </div>
+
+                <div class="tree-stat">
+                    <strong>@accounts</strong>
+                    <span class="text-muted">حساب</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Accounts -->
+        @if (Model.Any())
+        {
+            @foreach (var account in Model
+                .OrderBy(a => a.IsPosting)
+                .ThenBy(a => a.Code))
+            {
+                if (account.IsPosting)
+                {
+                    <a asp-controller="AccountingAccounts"
+                       asp-action="Details"
+                       asp-route-id="@account.Id"
+                       class="tree-item">
+
+                        <div class="tree-icon tree-account-icon">
+                            📄
+                        </div>
+
+                        <div class="tree-item-body">
+
+                            <div class="tree-item-title">
+                                @account.Name
+                            </div>
+
+                            <div class="tree-item-code">
+                                رقم الحساب: @account.Code
+                            </div>
+
+                        </div>
+
+                        <span class="badge bg-primary">
+                            حساب نهائي
+                        </span>
+
+                        <div class="tree-item-arrow">‹</div>
+
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="AccountingAccounts"
+                       asp-action="Index"
+                       asp-route-parentId="@account.Id"
+                       class="tree-item">
+
+                        <div class="tree-icon tree-folder-icon">
+                            📁
+                        </div>
+
+                        <div class="tree-item-body">
+
+                            <div class="tree-item-title">
+                                @account.Name
+                            </div>
+
+                            <div class="tree-item-code">
+                                رقم الحساب: @account.Code
+                            </div>
+
+                        </div>
+
+                        <span class="badge bg-success">
+                            حساب تجميعي
+                        </span>
+
+                        <div class="tree-item-arrow">‹</div>
+
+                    </a>
+                }
+            }
+        }
+        else
+        {
+            <div class="tree-empty">
+                <div style="font-size:38px;" class="mb-2">
+                    📂
+                </div>
+
+                <h5 class="fw-bold">
+                    لا توجد حسابات في هذا المستوى
+                </h5>
+
+                <p class="mb-0">
+                    يمكنك إضافة حساب فرعي جديد
+                    من الزر الموجود في الأعلى.
+                </p>
+            </div>
+        }
+
+        <!-- Navigation -->
+        <div class="d-flex flex-wrap gap-2 mt-4">
+
+            @if (parentId.HasValue)
+            {
+                <a asp-action="Index"
+                   asp-route-parentId="@parentParentId"
+                   class="btn btn-outline-success">
+                    → رجوع للمستوى السابق
+                </a>
+            }
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                الحسابات الرئيسية
+            </a>
+
+            <a asp-controller="Dashboard"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+                لوحة التحكم
+            </a>
+
+        </div>
+
+    </div>
+</div>

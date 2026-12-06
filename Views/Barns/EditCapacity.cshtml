@@ -1,0 +1,48 @@
+﻿@model Dawajen.Models.Barn
+
+@{
+    ViewData["Title"] = "تعديل سعة البركس";
+}
+
+<div class="container mt-4" dir="rtl">
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-4">
+            <h3 class="mb-3">تعديل سعة البركس @Model.Name</h3>
+
+            <form asp-action="EditCapacity"
+                  asp-route-id="@Model.Id"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3"></div>
+
+                <label class="form-label fw-bold">
+                    السعة القصوى للصيصان
+                </label>
+
+                <input type="number"
+                       name="capacity"
+                       min="1"
+                       value="@Model.Capacity"
+                       class="form-control"
+                       placeholder="اترك الحقل فارغاً للسعة المفتوحة" />
+
+                <small class="text-muted d-block mt-2">
+                    اترك الحقل فارغاً إذا بدك سعة مفتوحة.
+                </small>
+
+                <button type="submit"
+                        class="btn btn-success mt-4">
+                    حفظ التعديل
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary mt-4">
+                    إلغاء
+                </a>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,157 @@
+﻿@model Dawajen.ViewModels.MonthlyReportViewModel
+
+@{
+    ViewData["Title"] = "التقرير الشهري";
+}
+
+<div class="container mt-4" dir="rtl">
+
+    <div class="d-flex justify-content-between
+        align-items-center mb-4 flex-wrap gap-2">
+
+        <div>
+            <h2 class="text-success fw-bold">
+                التقرير الشهري
+            </h2>
+            <p class="text-muted">
+                البركس: @Model.BarnName
+            </p>
+        </div>
+
+        <button onclick="window.print()"
+                class="btn btn-outline-success">
+            طباعة التقرير
+        </button>
+    </div>
+
+    <form method="get"
+          asp-action="MonthlyReport"
+          class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <label class="form-label">الشهر</label>
+            <select name="month" class="form-select">
+                @for (int m = 1; m <= 12; m++)
+                {
+                    if (m == Model.Month)
+                    {
+                        <option value="@m" selected>
+                            @m
+                        </option>
+                    }
+                    else
+                    {
+                        <option value="@m">@m</option>
+                    }
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">السنة</label>
+            <input type="number"
+                   name="year"
+                   value="@Model.Year"
+                   min="2000"
+                   max="2100"
+                   class="form-control" />
+        </div>
+
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit"
+                    class="btn btn-success w-100">
+                عرض التقرير
+            </button>
+        </div>
+    </form>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6>الدورات التي بدأت</h6>
+                    <h3>@Model.StartedCycles</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6>الصيصان المستلمة خلال الشهر</h6>
+                    <h3>@Model.InitialChicks.ToString("N0")</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6>النافق خلال الشهر</h6>
+                    <h3 class="text-danger">
+                        @Model.TotalDead.ToString("N0")
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6>الدورات المنتهية</h6>
+                    <h3>@Model.CompletedCycles</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">تفاصيل النفوق خلال الشهر</h5>
+        </div>
+
+        <div class="card-body table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>التاريخ</th>
+                        <th>الدورة</th>
+                        <th>النافق</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var record in Model.Records)
+                    {
+                        <tr>
+                            <td>@record.Date</td>
+                            <td>@record.CycleName</td>
+                            <td>@record.DeadCount</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @if (!Model.Records.Any())
+            {
+                <p class="text-muted">
+                    لا توجد سجلات نفوق لهذا الشهر.
+                </p>
+            }
+        </div>
+    </div>
+
+    <p class="text-muted small mt-3">
+        عدد الصيصان يعبر عن الدورات التي بدأت خلال
+        الشهر، بينما النفوق يشمل كل الدورات التي
+        سُجل لها نفوق خلال نفس الشهر.
+    </p>
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary mt-3">
+        العودة لدورات التربية
+    </a>
+
+</div>

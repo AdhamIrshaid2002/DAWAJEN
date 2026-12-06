@@ -1,0 +1,388 @@
+﻿@model Dawajen.ViewModels.MoneyAccountStatementViewModel
+
+@{
+    ViewData["Title"] = "كشف حساب " + Model.MoneyAccountName;
+
+    string kindName = Model.MoneyAccountKind == "Bank"
+        ? "حساب بنكي"
+        : "صندوق نقدي";
+}
+
+<style>
+    .statement-page {
+        direction: rtl;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    .statement-header {
+        background: linear-gradient(125deg, #14532d, #15803d);
+        color: white;
+        border-radius: 20px;
+        padding: 28px;
+        margin-bottom: 24px;
+    }
+
+        .statement-header h2 {
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+    .statement-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 17px;
+        padding: 22px;
+        height: 100%;
+        box-shadow: 0 4px 18px rgba(0,0,0,.035);
+    }
+
+    .statement-label {
+        font-size: 14px;
+        color: #64748b;
+        margin-bottom: 9px;
+    }
+
+    .statement-value {
+        font-size: 25px;
+        font-weight: 800;
+        color: #166534;
+        overflow-wrap: anywhere;
+    }
+
+    .statement-panel {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 17px;
+        padding: 24px;
+        margin-bottom: 24px;
+    }
+
+    .statement-table {
+        min-width: 850px;
+    }
+
+        .statement-table thead th {
+            background: #dcfce7;
+            color: #14532d;
+            white-space: nowrap;
+        }
+
+        .statement-table td,
+        .statement-table th {
+            padding: 13px;
+            vertical-align: middle;
+        }
+
+    .statement-number {
+        direction: ltr;
+        unicode-bidi: isolate;
+        white-space: nowrap;
+        text-align: end;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .statement-negative {
+        color: #dc2626;
+    }
+
+    @@media print {
+        .statement-no-print,
+        nav,
+        footer {
+            display: none !important;
+        }
+
+        .statement-header {
+            background: white !important;
+            color: black !important;
+            border: 1px solid #ddd;
+        }
+
+        .statement-page {
+            width: 100%;
+        }
+
+        .statement-panel,
+        .statement-card {
+            box-shadow: none;
+        }
+    }
+</style>
+
+<div class="container py-4 statement-page">
+
+    <!-- HEADER -->
+    <div class="statement-header">
+
+        <div class="d-flex justify-content-between
+            align-items-start flex-wrap gap-3">
+
+            <div>
+                <h2>📑 كشف الحساب المالي</h2>
+
+                <h4 class="fw-bold">
+                    @Model.MoneyAccountName
+                </h4>
+
+                <div class="mt-2">
+                    @kindName
+                    |
+                    @Model.AccountingCode
+                    -
+                    @Model.AccountingName
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 statement-no-print">
+
+                <a asp-controller="MoneyAccounts"
+                   asp-action="Index"
+                   class="btn btn-light">
+                    العودة للصناديق
+                </a>
+
+                <button type="button"
+                        onclick="window.print()"
+                        class="btn btn-outline-light">
+                    🖨️ طباعة الكشف
+                </button>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- FILTER -->
+    <div class="statement-panel statement-no-print">
+
+        <h5 class="fw-bold text-success mb-3">
+            تصفية كشف الحساب
+        </h5>
+
+        <form asp-controller="MoneyAccountStatements"
+              asp-action="Details"
+              method="get">
+
+            <input type="hidden"
+                   name="id"
+                   value="@Model.MoneyAccountId" />
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-12 col-md-4">
+                    <label class="form-label fw-bold">
+                        من تاريخ
+                    </label>
+
+                    <input type="date"
+                           name="fromDate"
+                           value="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
+                           class="form-control" />
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label class="form-label fw-bold">
+                        إلى تاريخ
+                    </label>
+
+                    <input type="date"
+                           name="toDate"
+                           value="@(Model.ToDate?.ToString("yyyy-MM-dd"))"
+                           class="form-control" />
+                </div>
+
+                <div class="col-12 col-md-4 d-flex gap-2">
+
+                    <button type="submit"
+                            class="btn btn-success">
+                        عرض الكشف
+                    </button>
+
+                    <a asp-action="Details"
+                       asp-route-id="@Model.MoneyAccountId"
+                       class="btn btn-outline-secondary">
+                        كل الفترات
+                    </a>
+
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- BALANCES -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="statement-card">
+                <div class="statement-label">
+                    الرصيد الافتتاحي للفترة
+                </div>
+
+                <div class="statement-value">
+                    @Model.OpeningBalance.ToString("N2") ₪
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="statement-card">
+                <div class="statement-label">
+                    مجموع المدين
+                </div>
+
+                <div class="statement-value">
+                    @Model.TotalDebit.ToString("N2") ₪
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="statement-card">
+                <div class="statement-label">
+                    مجموع الدائن
+                </div>
+
+                <div class="statement-value">
+                    @Model.TotalCredit.ToString("N2") ₪
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="statement-card">
+                <div class="statement-label">
+                    الرصيد الختامي
+                </div>
+
+                <div class="statement-value
+                    @(Model.ClosingBalance < 0 ? "statement-negative" : "")">
+                    @Model.ClosingBalance.ToString("N2") ₪
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- STATEMENT TABLE -->
+    <div class="statement-panel">
+
+        <div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-2 mb-3">
+
+            <h4 class="fw-bold text-success mb-0">
+                سجل الحركات المحاسبية
+            </h4>
+
+            <span class="badge bg-success">
+                @Model.Rows.Count حركة
+            </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered
+                table-hover statement-table">
+
+                <thead>
+                    <tr>
+                        <th>التاريخ</th>
+                        <th>رقم القيد</th>
+                        <th>المرجع</th>
+                        <th>البيان</th>
+                        <th>مدين</th>
+                        <th>دائن</th>
+                        <th>الرصيد المتراكم</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr class="table-light fw-bold">
+                        <td colspan="6">
+                            الرصيد الافتتاحي للفترة
+                        </td>
+
+                        <td class="statement-number">
+                            @Model.OpeningBalance.ToString("N2")
+                        </td>
+                    </tr>
+
+                    @if (!Model.Rows.Any())
+                    {
+                        <tr>
+                            <td colspan="7"
+                                class="text-center text-muted py-4">
+                                لا توجد حركات مُرحّلة
+                                ضمن الفترة المحددة.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr>
+                                <td>
+                                    @row.EntryDate.ToString("yyyy-MM-dd")
+                                </td>
+
+                                <td>@row.JournalEntryId</td>
+
+                                <td>
+                                    @(row.ReferenceNumber ?? "—")
+                                </td>
+
+                                <td>@row.Description</td>
+
+                                <td class="statement-number">
+                                    @row.Debit.ToString("N2")
+                                </td>
+
+                                <td class="statement-number">
+                                    @row.Credit.ToString("N2")
+                                </td>
+
+                                <td class="statement-number
+                                    @(row.RunningBalance < 0 ? "statement-negative" : "")">
+                                    @row.RunningBalance.ToString("N2")
+                                </td>
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+                <tfoot>
+                    <tr class="table-success fw-bold">
+                        <td colspan="4">
+                            الإجمالي / الرصيد الختامي
+                        </td>
+
+                        <td class="statement-number">
+                            @Model.TotalDebit.ToString("N2")
+                        </td>
+
+                        <td class="statement-number">
+                            @Model.TotalCredit.ToString("N2")
+                        </td>
+
+                        <td class="statement-number">
+                            @Model.ClosingBalance.ToString("N2")
+                        </td>
+                    </tr>
+                </tfoot>
+
+            </table>
+        </div>
+
+    </div>
+
+    <div class="alert alert-light border rounded-4">
+        <strong>ملاحظة محاسبية:</strong>
+        يعرض الكشف القيود اليومية التي حالتها
+        Posted فقط، والرصيد محسوب حتى نهاية
+        الفترة المحددة. إذا لم توجد أرصدة افتتاحية
+        مسجلة محاسبياً، فلن تظهر تلقائياً.
+    </div>
+
+</div>

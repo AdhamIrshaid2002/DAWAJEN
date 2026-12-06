@@ -1,0 +1,25 @@
+﻿bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Publish settings
+**/PublishProfiles/
+*.publishSettings
+*.pubxml
+*.pubxml.user
+
+# Secrets and environment
+.env
+.env.*
+**/appsettings.Development.json
+**/appsettings.Production.json
+**/secrets.json
+
+# SQL backups and deployment scripts
+deploy.sql
+UpdateBarnCapacity.sql
+*.bak
+*.bacpac

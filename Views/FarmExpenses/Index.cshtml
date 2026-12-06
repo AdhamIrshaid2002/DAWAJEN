@@ -1,0 +1,8 @@
+@model List<Dawajen.Models.FarmCycleExpense>
+@{ViewData["Title"]="مصروفات دورات التربية";}
+<div class="container py-4" dir="rtl"><h2 class="fw-bold text-success">تصنيف مصروفات دورات التربية</h2>
+<p class="text-muted">يتم التصنيف من بنود فواتير المشتريات المُرحّلة فقط؛ لا يتم إنشاء قيد محاسبي آخر.</p>
+<a asp-action="Form" class="btn btn-success mb-3">+ تصنيف مصروف</a>
+@if(TempData["Success"]!=null){<div class="alert alert-success">@TempData["Success"]</div>}
+<div class="table-responsive border rounded-4 p-3"><table class="table table-striped"><thead><tr><th>الدورة</th><th>التصنيف</th><th>فاتورة الشراء</th><th>البند</th><th>المبلغ</th><th>الإجراءات</th></tr></thead><tbody>@foreach(var x in Model){<tr><td>@x.ProductionCycle.CycleName</td><td>@x.Category</td><td>@x.InvoiceLine.Invoice.InvoiceNumber</td><td>@x.InvoiceLine.Description</td><td>@((x.InvoiceLine.Quantity*x.InvoiceLine.UnitPrice).ToString("N2")) ₪</td><td><a asp-action="Form" asp-route-id="@x.Id" class="btn btn-sm btn-outline-success">تعديل</a>
+<form class="d-inline" asp-action="Delete" asp-route-id="@x.Id" method="post" onsubmit="return confirm('إلغاء تصنيف المصروف فقط؟')">@Html.AntiForgeryToken()<button class="btn btn-sm btn-outline-danger">حذف</button></form></td></tr>}</tbody></table></div></div>

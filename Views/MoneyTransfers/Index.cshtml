@@ -1,0 +1,292 @@
+﻿@model IEnumerable<Dawajen.Models.MoneyTransfer>
+@{
+    ViewData["Title"] = "سجل التحويلات المالية";
+    var transfers = (Model ?? Enumerable.Empty<Dawajen.Models.MoneyTransfer>()).ToList();
+    decimal totalAmount = transfers.Sum(x => x.Amount);
+    int totalCount = transfers.Count;
+}
+
+<style>
+    .mt-page {
+        direction: rtl;
+        color: #1e293b;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    .mt-hero {
+        background: linear-gradient(120deg, #102e25, #166534 70%, #15803d);
+        color: #fff;
+        border-radius: 22px;
+        padding: 32px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .mt-hero::after {
+            content: "";
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.055);
+            left: -90px;
+            top: -105px;
+            pointer-events: none;
+        }
+
+        .mt-hero small {
+            color: #bbf7d0;
+            font-weight: 700;
+            letter-spacing: .7px;
+        }
+
+    .mt-stat {
+        border: 1px solid #e2e8f0;
+        border-radius: 17px;
+        background: #fff;
+        padding: 23px;
+        height: 100%;
+        box-shadow: 0 4px 18px rgba(15,23,42,.04);
+    }
+
+    .mt-stat-label {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .mt-stat-number {
+        font-weight: 800;
+        font-size: 26px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .mt-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(15,23,42,.035);
+    }
+
+    .mt-toolbar {
+        padding: 23px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .mt-table {
+        margin-bottom: 0;
+    }
+
+        .mt-table thead th {
+            background: #f1f7f3;
+            font-size: 13px;
+            color: #475569;
+            padding: 15px;
+            white-space: nowrap;
+        }
+
+        .mt-table tbody td {
+            padding: 16px 15px;
+            vertical-align: middle;
+            border-color: #eef2f1;
+        }
+
+    .mt-account {
+        font-weight: 650;
+        color: #334155;
+    }
+
+    .mt-amount {
+        font-weight: 800;
+        color: #166534;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .mt-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+        .mt-actions .btn {
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 9px;
+            padding: 7px 12px;
+        }
+
+    .mt-empty {
+        text-align: center;
+        padding: 48px 16px;
+        color: #64748b;
+    }
+
+    .mt-description {
+        max-width: 280px;
+        min-width: 140px;
+        overflow-wrap: anywhere;
+    }
+
+    @@media (max-width: 768px) {
+        .mt-hero {
+            padding: 23px;
+        }
+
+        .mt-stat-number {
+            font-size: 22px;
+        }
+
+        .mt-toolbar {
+            padding: 17px;
+        }
+    }
+</style>
+
+<div class="container py-4 mt-page">
+    <header class="mt-hero mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <small>DAWAJEN | FINANCIAL OPERATIONS</small>
+                <h2 class="fw-bold mt-2 mb-2">التحويلات المالية</h2>
+                <p class="mb-0" style="color:#dcfce7">متابعة التحويلات بين الصناديق والبنوك الخاصة بالبركس، مع توثيق أثرها المحاسبي.</p>
+            </div>
+            <a asp-controller="MoneyTransfers" asp-action="Create" class="btn btn-light fw-bold px-4 py-2 rounded-3">+ تحويل مالي جديد</a>
+        </div>
+    </header>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success rounded-3" role="status">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger rounded-3" role="alert">@TempData["Error"]</div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-6">
+            <div class="mt-stat">
+                <div class="mt-stat-label mb-2">عدد التحويلات في السجل</div>
+                <div class="mt-stat-number">@totalCount.ToString("N0")</div>
+                <div class="text-muted small mt-2">التحويلات النشطة المعروضة للبركس الحالي</div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="mt-stat">
+                <div class="mt-stat-label mb-2">إجمالي قيمة التحويلات المعروضة</div>
+                <div class="mt-stat-number text-success">@totalAmount.ToString("N2") <small class="fs-6">₪</small></div>
+                <div class="text-muted small mt-2">حجم حركة التحويلات، وليس رصيداً أو إيراداً</div>
+            </div>
+        </div>
+    </div>
+
+    <section class="mt-card" aria-label="سجل التحويلات المالية">
+        <div class="mt-toolbar">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h5 class="fw-bold mb-0" style="color:#14532d">سجل التحويلات</h5>
+                <span class="badge bg-light text-dark border px-3 py-2">@totalCount سجل</span>
+            </div>
+            <div class="row g-2">
+                <div class="col-12 col-md-8">
+                    <label for="mtSearch" class="form-label small text-muted">بحث في التحويلات المعروضة</label>
+                    <input id="mtSearch" type="search" class="form-control" placeholder="ابحث باسم الحساب أو البيان أو التاريخ..." autocomplete="off" />
+                </div>
+                <div class="col-12 col-md-4">
+                    <label for="mtSort" class="form-label small text-muted">ترتيب العرض</label>
+                    <select id="mtSort" class="form-select">
+                        <option value="default">الأحدث أولاً (حسب النظام)</option>
+                        <option value="amount-desc">المبلغ: الأكبر أولاً</option>
+                        <option value="amount-asc">المبلغ: الأصغر أولاً</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        @if (!transfers.Any())
+        {
+            <div class="mt-empty">
+                <div class="fs-2 mb-2">↔</div>
+                <h5 class="fw-bold">لا توجد تحويلات مالية حتى الآن</h5>
+                <p>يمكنك إنشاء أول تحويل من زر «تحويل مالي جديد».</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mt-table align-middle" id="mtTable">
+                    <thead>
+                        <tr>
+                            <th>التاريخ</th>
+                            <th>من حساب</th>
+                            <th>إلى حساب</th>
+                            <th>المبلغ</th>
+                            <th>البيان</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mtRows">
+                        @foreach (var item in transfers)
+                        {
+                            <tr class="mt-row" data-amount="@item.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                                <td class="text-nowrap">@item.TransferDate.ToString("yyyy-MM-dd")</td>
+                                <td><span class="mt-account">@(item.FromMoneyAccount?.Name ?? "غير محدد")</span></td>
+                                <td><span class="mt-account">@(item.ToMoneyAccount?.Name ?? "غير محدد")</span></td>
+                                <td><span class="mt-amount">@item.Amount.ToString("N2") ₪</span></td>
+                                <td class="mt-description">@item.Description</td>
+                                <td>
+                                    <div class="mt-actions">
+                                        <a asp-controller="MoneyTransfers" asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-success">التفاصيل</a>
+                                        <form asp-controller="MoneyTransfers" asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('هل أنت متأكد من حذف هذا التحويل؟ سيتم إنشاء قيد عكسي لإلغاء أثره المالي، ولن يظهر في السجل العادي.');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-danger">حذف</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div id="mtNoResults" class="mt-empty" style="display:none">لا توجد تحويلات تطابق البحث الحالي.</div>
+        }
+    </section>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+        <p class="small text-muted mb-0">الحذف يلغي الأثر المحاسبي بقيد عكسي ولا يمحو السجل المالي نهائياً.</p>
+        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary rounded-3">العودة للوحة التحكم</a>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const search = document.getElementById('mtSearch');
+        const sort = document.getElementById('mtSort');
+        const tbody = document.getElementById('mtRows');
+        const noResults = document.getElementById('mtNoResults');
+        if (!search || !sort || !tbody) return;
+        const originalRows = Array.from(tbody.querySelectorAll('.mt-row'));
+        function render() {
+            const query = search.value.trim().toLocaleLowerCase();
+            const ordered = originalRows.slice();
+            if (sort.value !== 'default') {
+                ordered.sort((a, b) => {
+                    const amountA = Number(a.dataset.amount);
+                    const amountB = Number(b.dataset.amount);
+                    return sort.value === 'amount-desc' ? amountB - amountA : amountA - amountB;
+                });
+            }
+            let visible = 0;
+            ordered.forEach(row => {
+                const found = row.textContent.toLocaleLowerCase().includes(query);
+                row.style.display = found ? '' : 'none';
+                if (found) visible++;
+                tbody.appendChild(row);
+            });
+            if (noResults) noResults.style.display = visible === 0 ? 'block' : 'none';
+        }
+        search.addEventListener('input', render);
+        sort.addEventListener('change', render);
+    })();
+</script>

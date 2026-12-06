@@ -1,0 +1,123 @@
+@model Dawajen.Models.Invoice
+@{
+    Layout = null;
+    var isSale = Model.Type == "Sale";
+    var invoiceKind = isSale ? "فاتورة مبيعات" : "فاتورة مشتريات";
+    var partyLabel = isSale ? "العميل" : "المورد";
+    var statusText = Model.Status == "Posted" ? "معتمدة" :
+        Model.Status == "Cancelled" ? "ملغاة" : "مسودة - غير معتمدة";
+    var rowNumber = 0;
+    var money = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>@invoiceKind - @Model.InvoiceNumber</title>
+<style>
+  :root { --green:#145d3a; --ink:#193327; --line:#d9e7de; --muted:#65776c; }
+  * {box-sizing:border-box}
+  body {margin:0;background:#eff4f0;color:var(--ink);font:14px/1.75 Tahoma,"Segoe UI",Arial,sans-serif}
+  .toolbar {max-width:900px;margin:20px auto 0;display:flex;align-items:center;gap:10px;direction:rtl}
+  button,.back {border:0;border-radius:9px;padding:10px 20px;background:var(--green);color:#fff;text-decoration:none;font:inherit;cursor:pointer}
+  .back {background:#fff;color:var(--green);border:1px solid var(--line)}
+  .page {width:min(900px,calc(100% - 24px));margin:16px auto 32px;background:white;min-height:1000px;padding:42px 46px;box-shadow:0 10px 35px #173b2415}
+  .heading {border-bottom:3px solid var(--green);padding-bottom:18px;display:flex;justify-content:space-between;align-items:start;gap:18px}
+  .brand {color:var(--green);font:bold 28px Tahoma,Arial,sans-serif;letter-spacing:1px}
+  .small {color:var(--muted);font-size:12px}
+  h1 {font-size:23px;margin:0;color:var(--ink)}
+  .status {margin-top:10px;display:inline-block;border:1px solid #bdd8c7;border-radius:30px;padding:3px 12px;font-weight:700;color:var(--green)}
+  .meta {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}
+  .field {border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:62px}
+  .field span {display:block;color:var(--muted);font-size:12px}
+  .field strong {overflow-wrap:anywhere}
+  h2 {font-size:16px;color:var(--green);margin:23px 0 10px}
+  table {width:100%;border-collapse:collapse}
+  th {background:#e9f3ec;text-align:right;color:#164b30}
+  td,th {border:1px solid var(--line);padding:9px 10px;vertical-align:top}
+  .numeric {text-align:left;direction:ltr;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .summary {max-width:410px;margin:22px 0 0 auto}
+  .summary .total td {background:#e8f3eb;font-weight:800;color:#134c2c}
+  .notes {background:#f7faf8;border:1px solid var(--line);padding:10px 14px;min-height:55px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .foot {margin-top:60px;border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:11px;text-align:center}
+  .watermark {font-size:12px;color:#9a4c2d;font-weight:700;margin-top:8px}
+  @@page {size:A4;margin:12mm}
+  @@media print {body {background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .toolbar{display:none}.page{width:100%;margin:0;padding:0;box-shadow:none;min-height:auto}
+    tr{break-inside:avoid} h2{break-after:avoid}
+  }
+  @@media(max-width:600px){.page{padding:24px 16px}.heading{flex-direction:column}.meta{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button type="button" onclick="window.print()">طباعة / حفظ PDF</button>
+  <a class="back" href="@Url.Action("Details", "Invoices", new { id = Model.Id })">العودة للتفاصيل</a>
+</div>
+<main class="page">
+  <header class="heading">
+    <div>
+      <div class="brand">DAWAJEN</div>
+      <div>نظام إدارة مزارع الدواجن</div>
+      <div class="small">البركس: @Model.Barn.Name</div>
+    </div>
+    <div>
+      <h1>@invoiceKind</h1>
+      <div>رقم الفاتورة: <strong dir="ltr">@Model.InvoiceNumber</strong></div>
+      <div>التاريخ: <strong dir="ltr">@Model.InvoiceDate.ToString("yyyy-MM-dd")</strong></div>
+      <span class="status">@statusText</span>
+      @if (Model.Status != "Posted") { <div class="watermark">هذه النسخة لا تمثل فاتورة معتمدة.</div> }
+    </div>
+  </header>
+  <section class="meta">
+    <div class="field"><span>@partyLabel</span><strong>@Model.Party.Name</strong></div>
+    <div class="field"><span>رقم المستند</span><strong dir="ltr">@Model.InvoiceNumber</strong></div>
+    @if (!string.IsNullOrWhiteSpace(Model.Party.Phone))
+    { <div class="field"><span>الهاتف</span><strong dir="ltr">@Model.Party.Phone</strong></div> }
+    @if (!string.IsNullOrWhiteSpace(Model.Party.Address))
+    { <div class="field"><span>العنوان</span><strong>@Model.Party.Address</strong></div> }
+  </section>
+  <h2>تفاصيل البنود</h2>
+  <table>
+    <thead><tr><th>م</th><th>البيان</th><th>الوحدة</th><th class="numeric">الكمية</th><th class="numeric">سعر الوحدة (₪)</th><th class="numeric">الإجمالي (₪)</th></tr></thead>
+    <tbody>
+    @foreach (var line in Model.Lines.OrderBy(x => x.Id))
+    {
+      rowNumber++;
+      <tr>
+        <td>@rowNumber</td><td>@line.Description</td><td>@line.Unit</td>
+        <td class="numeric">@line.Quantity.ToString("N3", money)</td>
+        <td class="numeric">@line.UnitPrice.ToString("N2", money)</td>
+        <td class="numeric">@((line.Quantity * line.UnitPrice).ToString("N2", money))</td>
+      </tr>
+    }
+    </tbody>
+  </table>
+  <table class="summary">
+    <tr class="total"><td>إجمالي الفاتورة</td><td class="numeric">@Model.Total.ToString("N2", money) ₪</td></tr>
+    <tr><td>النقدي</td><td class="numeric">@Model.CashPlanned.ToString("N2", money) ₪</td></tr>
+    <tr><td>البنكي</td><td class="numeric">@Model.BankPlanned.ToString("N2", money) ₪</td></tr>
+    <tr><td>الشيكات</td><td class="numeric">@Model.ChequesTotal.ToString("N2", money) ₪</td></tr>
+    <tr><td>المتبقي آجل حسب توزيع الفاتورة</td><td class="numeric">@Model.CreditPlanned.ToString("N2", money) ₪</td></tr>
+  </table>
+  @if (Model.ChequeDrafts.Any())
+  {
+    <h2>الشيكات المسجلة على الفاتورة</h2>
+    <table>
+      <thead><tr><th>رقم الشيك</th><th>البنك</th><th>تاريخ الاستحقاق</th><th class="numeric">المبلغ (₪)</th></tr></thead>
+      <tbody>
+        @foreach (var cheque in Model.ChequeDrafts.OrderBy(x => x.DueDate))
+        {
+          <tr><td dir="ltr">@cheque.ChequeNumber</td><td>@cheque.BankName</td><td dir="ltr">@cheque.DueDate.ToString("yyyy-MM-dd")</td><td class="numeric">@cheque.Amount.ToString("N2", money)</td></tr>
+        }
+      </tbody>
+    </table>
+    <p class="small">إدراج الشيك هنا لا يعني أنه تم تحصيله أو صرفه بنكياً.</p>
+  }
+  @if (!string.IsNullOrWhiteSpace(Model.Notes))
+  { <h2>ملاحظات</h2><div class="notes">@Model.Notes</div> }
+  <footer class="foot">DAWAJEN — مستند مستخرج من النظام. حالة السداد الفعلية تُراجع من سندات القبض والصرف وصندوق الشيكات.</footer>
+</main>
+</body>
+</html>

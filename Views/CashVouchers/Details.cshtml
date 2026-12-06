@@ -1,0 +1,63 @@
+﻿@model Dawajen.Models.CashVoucher
+@{
+    ViewData["Title"] = "تفاصيل السند";
+}
+<div class="container py-4" dir="rtl">
+    <div class="card shadow-sm border-0 rounded-4 mx-auto" style="max-width:850px">
+        <div class="card-header p-4 text-white" style="background:#166534">
+            <h3 class="fw-bold mb-1">@(Model.Type == "Receipt" ? "سند قبض" : "سند صرف")</h3>
+            <div class="small">@Model.VoucherNumber</div>
+        </div>
+        <div class="card-body p-4">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">@TempData["Success"]</div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">@TempData["Error"]</div>
+            }
+            <dl class="row">
+                <dt class="col-sm-4">التاريخ</dt>
+                <dd class="col-sm-8">@Model.VoucherDate.ToString("yyyy-MM-dd")</dd>
+                <dt class="col-sm-4">المبلغ (₪)</dt>
+                <dd class="col-sm-8 fw-bold">@Model.Amount.ToString("N2")</dd>
+                <dt class="col-sm-4">الصندوق / البنك</dt>
+                <dd class="col-sm-8">@Model.MoneyAccount.Name</dd>
+                <dt class="col-sm-4">الحساب المقابل</dt>
+                <dd class="col-sm-8">@Model.CounterAccountingAccount.Code - @Model.CounterAccountingAccount.Name</dd>
+                <dt class="col-sm-4">الجهة</dt>
+                <dd class="col-sm-8">@(Model.Party?.Name ?? "بدون جهة")</dd>
+                <dt class="col-sm-4">البيان</dt>
+                <dd class="col-sm-8">@Model.Description</dd>
+                <dt class="col-sm-4">مرجع خارجي</dt>
+                <dd class="col-sm-8">@(Model.ExternalReference ?? "—")</dd>
+                <dt class="col-sm-4">الحالة</dt>
+                <dd class="col-sm-8">@(Model.Status == "Posted" ? "مُرحّل" : "معكوس")</dd>
+            </dl>
+            <a asp-controller="JournalEntries" asp-action="Details" asp-route-id="@Model.JournalEntryId"
+               class="btn btn-outline-success">عرض القيد الأصلي</a>
+            @if (Model.ReversalJournalEntryId.HasValue)
+            {
+                <a asp-controller="JournalEntries" asp-action="Details" asp-route-id="@Model.ReversalJournalEntryId"
+                   class="btn btn-outline-secondary">عرض قيد العكس</a>
+                <div class="alert alert-secondary mt-3">سبب العكس: @Model.ReversalReason</div>
+            }
+            @if (Model.Status == "Posted")
+            {
+                <form asp-action="Reverse" method="post" class="border rounded-3 p-3 mt-4">
+                    @Html.AntiForgeryToken()
+                    <input name="Id" type="hidden" value="@Model.Id" />
+                    <label class="form-label fw-bold" for="reason">عكس السند بقيد معاكس</label>
+                    <textarea id="reason" name="Reason" required minlength="5" maxlength="500" rows="2"
+                              class="form-control" placeholder="اكتب سبب العكس بشكل واضح"></textarea>
+                    <button type="submit" class="btn btn-outline-danger mt-3"
+                            onclick="return confirm('سيتم إنشاء قيد معاكس ولن يتم حذف السند الأصلي. متابعة؟');">
+                        اعتماد عكس السند
+                    </button>
+                </form>
+            }
+            <a asp-action="Index" class="btn btn-link mt-3">العودة للسندات</a>
+        </div>
+    </div>
+</div>

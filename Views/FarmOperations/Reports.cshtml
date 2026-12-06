@@ -1,0 +1,17 @@
+@using Dawajen.Models
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{ViewData["Title"]="تقارير الدورة والمزرعة";var records=(List<FarmGrowthRecord>)ViewBag.Growth;var moves=(List<FarmStockMovement>)ViewBag.RecentMovements;}
+<div class="container py-4" dir="rtl"><h2 class="fw-bold text-success">تقارير التشغيل والمبيعات والمشتريات</h2>
+<form method="get" class="row g-2 mb-4"><div class="col-md-6"><select name="cycleId" class="form-select" asp-items="(IEnumerable<SelectListItem>)ViewBag.Cycles"><option value="">كل دورات البركس</option></select></div><div class="col-md-2"><button class="btn btn-success w-100">عرض</button></div></form>
+<div class="row g-3 mb-4">
+<div class="col-md-4"><div class="border p-3 rounded-4"><div class="text-muted">إجمالي فواتير البيع المُرحّلة</div><h3 class="text-success">@(((decimal)ViewBag.Sales).ToString("N2")) ₪</h3></div></div>
+<div class="col-md-4"><div class="border p-3 rounded-4"><div class="text-muted">إجمالي فواتير الشراء المُرحّلة</div><h3>@(((decimal)ViewBag.Purchases).ToString("N2")) ₪</h3></div></div>
+<div class="col-md-4"><div class="border p-3 rounded-4"><div class="text-muted">قيمة صرف المخزون (تشغيلية)</div><h3>@(((decimal)ViewBag.ConsumedCost).ToString("N2")) ₪</h3></div></div>
+</div>
+<div class="alert alert-warning">تنبيه محاسبي: هذه أرقام متابعة تشغيلية وليست قائمة أرباح وخسائر نهائية. شراء المخزون قد يكون مُسجلاً كمصروف في قيد الفاتورة؛ لا تخصم استهلاك المخزون مرة ثانية قبل تطبيق محاسبة المخزون وتكلفة المبيعات. ولا تشمل هذه المؤشرات جميع القيود اليدوية والضرائب والمصاريف غير المفوترة.</div>
+<h4 class="mt-4 text-success">تصنيف مصروفات الدورة من فواتير المشتريات</h4>
+<div class="table-responsive"><table class="table table-striped"><thead><tr><th>التصنيف</th><th>إجمالي البنود المصنفة</th></tr></thead><tbody>@foreach(var item in (List<KeyValuePair<string,decimal>>)ViewBag.ExpenseGroups){<tr><td>@item.Key</td><td>@item.Value.ToString("N2") ₪</td></tr>}</tbody></table></div>
+<p class="text-muted">مبالغ التصنيفات جزء من فواتير الشراء أعلاه وليست مصروفاً إضافياً.</p>
+<h4 class="mt-4 text-success">قياسات النمو</h4><div class="table-responsive"><table class="table table-striped"><thead><tr><th>الدورة</th><th>التاريخ</th><th>متوسط الوزن كغم</th><th>العلف المستهلك كغم</th></tr></thead><tbody>@foreach(var r in records){<tr><td>@r.ProductionCycle.CycleName</td><td>@r.RecordDate.ToString("yyyy-MM-dd")</td><td>@r.AverageWeightKg.ToString("N3")</td><td>@r.FeedUsedKg.ToString("N3")</td></tr>}</tbody></table></div>
+<h4 class="mt-4 text-success">آخر 30 حركة مخزون</h4><div class="table-responsive"><table class="table table-striped"><thead><tr><th>التاريخ</th><th>الصنف</th><th>النوع</th><th>الكمية</th><th>القيمة</th></tr></thead><tbody>@foreach(var x in moves){<tr><td>@x.MovementDate.ToString("yyyy-MM-dd")</td><td>@x.FarmStockItem.Name</td><td>@(x.Kind=="Receipt"?"استلام":"استهلاك")</td><td>@x.Quantity.ToString("N3")</td><td>@((x.Quantity*x.UnitCost).ToString("N2")) ₪</td></tr>}</tbody></table></div>
+</div>

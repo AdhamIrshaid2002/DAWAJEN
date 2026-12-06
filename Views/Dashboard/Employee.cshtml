@@ -1,0 +1,239 @@
+@{
+    ViewData["Title"] = "لوحة التحكم";
+    string barnName = ViewBag.BarnName?.ToString() ?? "البركس";
+    int activeCycles = ViewBag.ActiveCycles ?? 0;
+    int chicks = ViewBag.InitialChicks ?? 0;
+    int stock = ViewBag.StockCount ?? 0;
+    int low = ViewBag.LowStock ?? 0;
+    int drafts = ViewBag.DraftCount ?? 0;
+    int due = ViewBag.DueCheques ?? 0;
+    decimal sales = ViewBag.SalesTotal ?? 0m;
+    decimal purchases = ViewBag.PurchasesTotal ?? 0m;
+    string series = ViewBag.SalesSeries?.ToString() ?? "";
+}
+<style>
+    /* صورة البانر كعنصر مستقل، وليست خلفية CSS يمكن أن تتجاوزها الثيمات الأخرى */
+    .dj-new-dashboard .dj-welcome-banner.dj-farm-photo-banner {
+        position: relative !important;
+        isolation: isolate;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 280px;
+        padding: 34px 48px;
+        overflow: hidden;
+        border: 1px solid rgba(217, 176, 93, .50);
+        border-radius: 23px;
+        background: #062e31 !important;
+        background-image: none !important;
+        box-shadow: 0 15px 35px rgba(7, 34, 37, .16);
+        color: #fff;
+    }
+
+        .dj-new-dashboard .dj-welcome-banner.dj-farm-photo-banner > .dj-farm-real-photo {
+            position: absolute !important;
+            inset: 0;
+            width: 100% !important;
+            height: 100% !important;
+            max-width: none !important;
+            max-height: none !important;
+            object-fit: cover !important;
+            object-position: 32% 52%;
+            display: block !important;
+            margin: 0 !important;
+            border: none;
+            border-radius: inherit;
+            z-index: 0;
+        }
+
+        .dj-new-dashboard .dj-welcome-banner.dj-farm-photo-banner::before {
+            content: "" !important;
+            display: block !important;
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(270deg, rgba(5, 45, 46, .99) 0%, rgba(5, 45, 46, .95) 32%, rgba(5, 45, 46, .60) 55%, rgba(5, 45, 46, .08) 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .dj-new-dashboard .dj-welcome-banner.dj-farm-photo-banner::after {
+            content: "" !important;
+            display: block !important;
+            position: absolute;
+            inset: auto 0 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #d8a44b 40%, #ffe0a0 70%, transparent);
+            z-index: 4;
+            pointer-events: none;
+        }
+
+    .dj-new-dashboard .dj-farm-photo-banner .dj-farm-photo-accent {
+        position: absolute;
+        z-index: 2;
+        left: 17%;
+        top: -35%;
+        width: 36px;
+        height: 165%;
+        transform: skew(-22deg);
+        background: linear-gradient(90deg, rgba(251, 221, 149, .15), rgba(225, 169, 64, .75), rgba(251, 221, 149, .08));
+        pointer-events: none;
+    }
+
+    .dj-new-dashboard .dj-farm-photo-banner .dj-welcome-content {
+        position: relative;
+        z-index: 3;
+        flex: 1 1 auto;
+        width: min(100%, 760px);
+        max-width: 760px;
+        text-align: right;
+        margin: 0;
+    }
+
+    .dj-new-dashboard .dj-farm-photo-banner .dj-mini-eyebrow {
+        display: inline-block;
+        margin-bottom: 16px;
+        color: #ffe0a0;
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: 2px;
+        direction: ltr;
+    }
+
+    .dj-new-dashboard .dj-farm-photo-banner h1 {
+        color: #fff !important;
+        font-size: clamp(25px, 3vw, 42px);
+        font-weight: 850;
+        line-height: 1.38;
+        margin: 0 0 10px;
+        text-shadow: 0 2px 15px rgba(0,0,0,.2);
+    }
+
+    .dj-new-dashboard .dj-farm-photo-banner p {
+        color: #eef7f3 !important;
+        margin: 0 0 17px;
+        font-size: clamp(14px, 1.35vw, 18px);
+        line-height: 1.75;
+    }
+
+    .dj-new-dashboard .dj-farm-photo-banner .dj-welcome-barn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border: 1px solid rgba(250, 220, 154, .45);
+        border-radius: 100px;
+        background: rgba(11, 49, 48, .65);
+        color: #ffebbe;
+        padding: 8px 17px;
+        font-weight: 700;
+        backdrop-filter: blur(4px);
+    }
+
+    .dj-new-dashboard .dj-farm-photo-banner .dj-welcome-mark {
+        position: relative;
+        z-index: 3;
+        display: block;
+        flex: 0 0 auto;
+        width: clamp(95px, 12vw, 156px);
+        height: auto;
+        max-height: 172px;
+        object-fit: contain;
+        margin: 0 0 0 12px;
+        filter: drop-shadow(0 9px 14px rgba(0,0,0,.35));
+    }
+
+    @@media (max-width: 700px) {
+        .dj-new-dashboard .dj-welcome-banner.dj-farm-photo-banner {
+            min-height: 255px;
+            padding: 25px 22px;
+        }
+
+        .dj-new-dashboard .dj-farm-photo-banner .dj-farm-real-photo {
+            object-position: 35% center;
+        }
+
+        .dj-new-dashboard .dj-welcome-banner.dj-farm-photo-banner::before {
+            background: linear-gradient(270deg, rgba(5,45,46,.96), rgba(5,45,46,.80) 75%, rgba(5,45,46,.40));
+        }
+
+        .dj-new-dashboard .dj-farm-photo-banner .dj-welcome-mark {
+            width: 65px;
+            max-height: 88px;
+            margin-left: 0;
+            align-self: flex-start;
+        }
+
+        .dj-new-dashboard .dj-farm-photo-banner .dj-farm-photo-accent {
+            display: none;
+        }
+
+        .dj-new-dashboard .dj-farm-photo-banner .dj-mini-eyebrow {
+            letter-spacing: 1px;
+            font-size: 10px;
+        }
+    }
+</style>
+
+<div class="dj-new-dashboard" dir="rtl">
+    <section class="dj-welcome-banner dj-farm-photo-banner" aria-label="مرحباً بك في إدارة البركس">
+        <img src="~/images/dawajen-barn-dashboard.webp" asp-append-version="true" class="dj-farm-real-photo" alt="بركس دواجن حقيقي" fetchpriority="high" />
+        <div class="dj-farm-photo-accent" aria-hidden="true"></div>
+        <div class="dj-welcome-content">
+            <span class="dj-mini-eyebrow">DAWAJEN · FARM MANAGEMENT</span>
+            <h1>مرحباً بك في لوحة إدارة البركس</h1>
+            <p>إدارة الإنتاج والمبيعات والمحاسبة، من مكان واحد.</p>
+            <span class="dj-welcome-barn">⌂ @barnName</span>
+        </div>
+        <img src="~/images/dawajen-mark.webp"
+             alt="شعار دواجن" class="dj-welcome-mark" asp-append-version="true" />
+    </section>
+    <section class="dj-metric-grid" aria-label="ملخص بيانات البركس">
+        <a asp-controller="ProductionCycles" asp-action="Index" class="dj-metric-tile"><span class="dj-metric-heading">الدورات النشطة <i><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 6.7" /><path d="M3 17v-5h5" /><path d="M12 7v5l3 2" /></svg></i></span><strong>@activeCycles</strong><small>دورة تربية نشطة</small></a>
+        <a asp-controller="ProductionCycles" asp-action="Index" class="dj-metric-tile"><span class="dj-metric-heading">الصيصان الابتدائية <i><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 9c-2-4-8-5-11 0l-2 3-3 2 5 1 2 4c3 3 8 0 8-4v-3l3-1-2-2Z" /><path d="M11 19v3M15 19v3" /><circle cx="17" cy="9" r=".5" fill="currentColor" /></svg></i></span><strong>@chicks.ToString("N0")</strong><small>للدورات النشطة</small></a>
+        <a asp-controller="Invoices" asp-action="Index" asp-route-type="Sale" class="dj-metric-tile"><span class="dj-metric-heading">المبيعات <i><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17 9 11l4 4 8-8" /><path d="M15 7h6v6" /><path d="M3 21h18" /></svg></i></span><strong>@sales.ToString("N2") <em>₪</em></strong><small>إجمالي الفواتير المُرحّلة</small></a>
+        <a asp-controller="Invoices" asp-action="Index" asp-route-type="Purchase" class="dj-metric-tile"><span class="dj-metric-heading">المشتريات <i><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" /><path d="M1 3h3l3 13h13l3-10H5" /></svg></i></span><strong>@purchases.ToString("N2") <em>₪</em></strong><small>إجمالي الفواتير المُرحّلة</small></a>
+        <a asp-controller="FarmOperations" asp-action="Index" class="dj-metric-tile"><span class="dj-metric-heading">أصناف المخزون <i><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Z" /><path d="m3 7 9 5 9-5M12 12v10M7.5 4.5l9 5" /></svg></i></span><strong>@stock.ToString("N0")</strong><small>صنف نشط</small></a>
+        <a asp-controller="OperationsCenter" asp-action="Index" class="dj-metric-tile"><span class="dj-metric-heading">فواتير مسودة <i><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l4 4v16H6z" /><path d="M15 2v5h4M9 12h7M9 16h7" /></svg></i></span><strong>@drafts</strong><small>تحتاج مراجعة أو اعتماد</small></a>
+    </section>
+    <div class="dj-dashboard-panels">
+        <section class="dj-dash-panel dj-sales-panel">
+            <div class="dj-panel-head"><div><h2>حركة المبيعات</h2><p>الفواتير المُرحّلة خلال آخر 30 يوماً</p></div><a asp-controller="Invoices" asp-action="Index" asp-route-type="Sale">سجل المبيعات ←</a></div>
+            <canvas id="djSalesChart" class="dj-sales-chart" height="210" data-values="@series" role="img" aria-label="رسم تغير قيمة المبيعات خلال 30 يوماً"></canvas>
+        </section>
+        <section class="dj-dash-panel dj-alert-panel">
+            <div class="dj-panel-head"><div><h2>التنبيهات المهمة</h2><p>تنبيهات من بيانات البركس</p></div><a asp-controller="OperationsCenter" asp-action="Index">عرض الكل ←</a></div>
+            <a class="dj-alert-line" asp-controller="FarmOperations" asp-action="Index"><span class="dj-alert-icon"><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Z" /><path d="m3 7 9 5 9-5M12 12v10M7.5 4.5l9 5" /></svg></span><span>أصناف مخزون عند أو تحت الحد الأدنى</span><strong>@low</strong></a>
+            <a class="dj-alert-line" asp-controller="Cheques" asp-action="Index"><span class="dj-alert-icon"><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20M6 15h4M14 15h4" /></svg></span><span>شيكات مستحقة خلال 7 أيام أو متأخرة</span><strong>@due</strong></a>
+            <a class="dj-alert-line" asp-controller="Invoices" asp-action="Index"><span class="dj-alert-icon"><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l4 4v16H6z" /><path d="M15 2v5h4M9 12h7M9 16h7" /></svg></span><span>فواتير بانتظار الاعتماد</span><strong>@drafts</strong></a>
+        </section>
+    </div>
+    <section class="dj-quick-panel">
+        <div class="dj-panel-head"><div><h2>الوصول السريع إلى الأقسام</h2><p>اختر القسم أو ابحث عنه</p></div><input type="search" id="djQuickSearch" class="dj-quick-search" placeholder="ابحث عن قسم..." aria-label="البحث في الأقسام" /></div>
+        <div class="dj-quick-grid" id="djQuickGrid">
+            <a asp-controller="ProductionCycles" asp-action="Index"><span><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 6.7" /><path d="M3 17v-5h5" /><path d="M12 7v5l3 2" /></svg></span>الدورات</a>
+            <a asp-controller="Invoices" asp-action="Index" asp-route-type="Sale"><span><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17 9 11l4 4 8-8" /><path d="M15 7h6v6" /><path d="M3 21h18" /></svg></span>المبيعات</a>
+            <a asp-controller="Invoices" asp-action="Index" asp-route-type="Purchase"><span><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" /><path d="M1 3h3l3 13h13l3-10H5" /></svg></span>المشتريات</a>
+            <a asp-controller="FarmOperations" asp-action="Index"><span><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Z" /><path d="m3 7 9 5 9-5M12 12v10M7.5 4.5l9 5" /></svg></span>المخزون</a>
+            <a asp-controller="Parties" asp-action="Index"><span><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg></span>العملاء والموردون</a>
+            <a asp-controller="Cheques" asp-action="Index"><span><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20M6 15h4M14 15h4" /></svg></span>الشيكات</a>
+            <a asp-controller="CashVouchers" asp-action="Index"><span><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l4 4v16H6z" /><path d="M15 2v5h4M9 12h7M9 16h7" /></svg></span>السندات</a>
+            <a asp-controller="MoneyAccounts" asp-action="Index"><span><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="15" rx="2" /><path d="M2 10h20M6 3h12M16 15h2" /></svg></span>الصندوق والبنوك</a>
+            <a asp-controller="MoneyTransfers" asp-action="Index"><span><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16m0 0-4-4m4 4-4 4M20 17H4m0 0 4-4m-4 4 4 4" /></svg></span>التحويلات المالية</a>
+            <a asp-controller="AccountingAccounts" asp-action="Index"><span><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" /><path d="M8 6h8v4H8zM8 14h1M12 14h1M16 14h1M8 18h1M12 18h1M16 18h1" /></svg></span>المحاسبة</a>
+            <a asp-controller="CycleInsights" asp-action="Index"><span><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V11M10 21V4M16 21v-9M22 21v-5M2 21h22" /></svg></span>التقارير</a>
+            <a asp-controller="OperationsCenter" asp-action="Index"><span><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="15" rx="2" /><path d="M8 21h8M12 18v3M6 13l4-4 3 3 5-5" /></svg></span>المراقبة</a>
+            <a asp-controller="FarmOperations" asp-action="Alerts"><span><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg></span>الإشعارات</a>
+        </div>
+        <p id="djQuickEmpty" class="dj-quick-empty" hidden>لا يوجد قسم مطابق للبحث.</p>
+    </section>
+    <section class="dj-dash-panel dj-tools-panel">
+        <div class="dj-panel-head"><div><h2>إجراءات سريعة</h2><p>العمليات الأكثر استخداماً</p></div></div>
+        <div class="dj-tools-links">
+            <a asp-controller="Invoices" asp-action="Create" asp-route-type="Sale"><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17 9 11l4 4 8-8" /><path d="M15 7h6v6" /><path d="M3 21h18" /></svg> فاتورة بيع</a>
+            <a asp-controller="Invoices" asp-action="Create" asp-route-type="Purchase"><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" /><path d="M1 3h3l3 13h13l3-10H5" /></svg> فاتورة شراء</a>
+            <a asp-controller="FarmOperations" asp-action="Movement"><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Z" /><path d="m3 7 9 5 9-5M12 12v10M7.5 4.5l9 5" /></svg> حركة مخزون</a>
+            <a asp-controller="ProductionCycles" asp-action="Create"><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 6.7" /><path d="M3 17v-5h5" /><path d="M12 7v5l3 2" /></svg> دورة تربية</a>
+            <a asp-controller="CashVouchers" asp-action="Create"><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l4 4v16H6z" /><path d="M15 2v5h4M9 12h7M9 16h7" /></svg> سند قبض أو صرف</a>
+            <a asp-controller="FarmOperations" asp-action="Growth"><svg class="dj-ui-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19 9 13l4 3 8-10" /><path d="M15 6h6v6" /></svg> قياس نمو</a>
+        </div>
+    </section>
+</div>

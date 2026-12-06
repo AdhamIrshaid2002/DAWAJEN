@@ -1,0 +1,156 @@
+﻿@model List<Dawajen.ViewModels.CustomerListViewModel>
+
+@{
+    ViewData["Title"] = "إدارة العملاء";
+}
+
+<div class="container mt-4" dir="rtl">
+
+    <div class="d-flex justify-content-between
+        align-items-center flex-wrap gap-2 mb-4">
+
+        <div>
+            <h2 class="fw-bold text-success">
+                إدارة عملاء DAWAJEN
+            </h2>
+            <p class="text-muted">
+                عرض الحسابات والبركسات المخصصة
+            </p>
+        </div>
+
+        <a asp-controller="Customers"
+           asp-action="Create"
+           class="btn btn-success">
+            + إضافة زبون
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+    
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>اسم الزبون</th>
+                            <th>البريد الإلكتروني</th>
+                            <th>البركس</th>
+                            <th>حالة الحساب</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.FullName</td>
+                                <td>@item.Email</td>
+                                <td>
+                                    <span class="badge bg-primary">
+                                        @item.BarnName
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (item.IsLocked)
+                                    {
+                                        <span class="badge bg-danger">
+                                            موقوف
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">
+                                            نشط
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <form asp-controller="Customers"
+                                          asp-action="SetAccountStatus"
+                                          method="post">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="userId"
+                                               value="@item.UserId" />
+
+                                        <input type="hidden"
+                                               name="disable"
+                                               value="@(!item.IsLocked ? "true" : "false")" />
+
+                                        @if (item.IsLocked)
+                                        {
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-success">
+                                                تفعيل الحساب
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    onclick="return confirm('هل تريد إيقاف حساب هذا الزبون؟');">
+                                                إيقاف الحساب
+                                            </button>
+                                        }
+                                    </form>
+                                    
+                                    <a asp-controller="Customers"
+                                       asp-action="ResetPassword"
+                                       asp-route-userId="@item.UserId"
+                                       class="btn btn-sm btn-warning mt-1">
+                                        تغيير كلمة المرور
+                                    </a>
+
+                                    <form asp-controller="Customers"
+                                          asp-action="Delete"
+                                          method="post"
+                                          class="d-inline"
+                                          onsubmit="return confirm('هل أنت متأكد من حذف هذا الحساب نهائياً؟');">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="userId"
+                                               value="@item.UserId" />
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-danger mt-1">
+                                            حذف الحساب
+                                        </button>
+                                    </form>
+
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info">
+                    لا يوجد زبائن مسجلون حتى الآن.
+                </div>
+            }
+
+        </div>
+    </div>
+</div>

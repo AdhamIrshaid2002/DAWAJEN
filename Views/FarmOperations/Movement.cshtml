@@ -1,0 +1,19 @@
+@model Dawajen.ViewModels.StockMovementForm
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{ ViewData["Title"]="حركة المخزون"; }
+<div class="container py-4" dir="rtl"><div class="card border-0 shadow-sm rounded-4"><div class="card-body p-4">
+<h3 class="fw-bold text-success mb-3">تسجيل حركة مخزون</h3>
+<div class="alert alert-info">الاستلام من فاتورة شراء مُرحّلة: اختر بند الفاتورة وضع نفس الكمية والسعر والوحدة. لا يمكن ربط بند فاتورة بأكثر من حركة. الحركات اليدوية يجب أن تعكس مخزوناً فعلياً ولا تُنشئ قيوداً مالية.</div>
+@if(TempData["Error"]!=null){<div class="alert alert-danger">@TempData["Error"]</div>}
+<form asp-action="Movement" method="post">@Html.AntiForgeryToken()<div asp-validation-summary="All" class="text-danger"></div>
+<div class="row g-3">
+ <div class="col-md-6"><label class="form-label">الصنف</label><select asp-for="StockItemId" asp-items="(IEnumerable<SelectListItem>)ViewBag.Items" class="form-select"><option value="">اختر الصنف</option></select></div>
+ <div class="col-md-3"><label class="form-label">نوع الحركة</label><select asp-for="Kind" class="form-select"><option value="Receipt">إدخال للمخزون</option><option value="Issue">استهلاك / صرف</option></select></div>
+ <div class="col-md-3"><label class="form-label">التاريخ</label><input asp-for="MovementDate" type="date" class="form-control"/></div>
+ <div class="col-md-3"><label class="form-label">الكمية</label><input asp-for="Quantity" type="number" min="0.001" step="0.001" class="form-control"/></div>
+ <div class="col-md-3"><label class="form-label">تكلفة الوحدة عند الإدخال (₪)</label><input asp-for="UnitCost" type="number" min="0" step="0.0001" class="form-control"/><small class="text-muted">الصرف يستخدم متوسط التكلفة المحفوظ تلقائياً.</small></div>
+ <div class="col-md-6"><label class="form-label">دورة التربية (اختياري)</label><select asp-for="ProductionCycleId" asp-items="(IEnumerable<SelectListItem>)ViewBag.Cycles" class="form-select"><option value="">بدون دورة</option></select></div>
+ <div class="col-12"><label class="form-label">بند فاتورة مُرحّلة (اختياري، للربط والتدقيق)</label><select asp-for="InvoiceLineId" asp-items="(IEnumerable<SelectListItem>)ViewBag.InvoiceLines" class="form-select"><option value="">حركة يدوية بدون فاتورة</option></select></div>
+ <div class="col-12"><label class="form-label">وصف وسبب الحركة</label><input asp-for="Description" class="form-control"/></div>
+</div><button class="btn btn-success mt-4">حفظ الحركة</button> <a asp-action="Index" class="btn btn-outline-secondary mt-4">رجوع</a>
+</form></div></div></div>

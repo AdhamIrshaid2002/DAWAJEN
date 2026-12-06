@@ -1,0 +1,26 @@
+﻿@model Dawajen.ViewModels.PartyFormViewModel
+
+@{
+    ViewData["Title"] = "إضافة مورد أو عميل";
+}
+
+<div class="container py-4" dir="rtl">
+    <div class="card shadow-sm border-0 rounded-4 mx-auto"
+         style="max-width:900px;">
+
+        <div class="card-header text-white p-4"
+             style="background:#166534;">
+            <h3 class="fw-bold mb-0">
+                إضافة مورد أو عميل جديد
+            </h3>
+        </div>
+
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+
+                <partial name="_PartyForm" model="Model" />
+            </form>
+        </div>
+    </div>
+</div>

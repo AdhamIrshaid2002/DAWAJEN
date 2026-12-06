@@ -1,0 +1,327 @@
+﻿@model List<Dawajen.Models.Party>
+
+@{
+    ViewData["Title"] = "الموردون والعملاء";
+    string type = ViewBag.Type?.ToString() ?? "all";
+    string search = ViewBag.Search?.ToString() ?? "";
+    int supplierCount = Model.Count(p => p.IsSupplier);
+    int customerCount = Model.Count(p => p.IsCustomer);
+    int activeCount = Model.Count(p => p.IsActive);
+}
+
+<style>
+    .parties-page {
+        direction: rtl;
+        color: #20342a;
+    }
+
+        .parties-page .parties-hero {
+            background: linear-gradient(120deg, #103e29 0%, #17633f 62%, #22834e 100%);
+            color: #fff;
+            border-radius: 22px;
+            padding: 34px;
+            box-shadow: 0 12px 28px rgba(16, 62, 41, .13);
+        }
+
+        .parties-page .hero-kicker {
+            letter-spacing: 1.5px;
+            font-size: 12px;
+            color: #d1fae5;
+        }
+
+        .parties-page .parties-panel {
+            background: #fff;
+            border: 1px solid #e0ebe5;
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 6px 24px rgba(16, 62, 41, .045);
+        }
+
+        .parties-page .summary-tile {
+            border: 1px solid #e0ebe5;
+            border-radius: 16px;
+            background: #fff;
+            padding: 19px 20px;
+            height: 100%;
+        }
+
+        .parties-page .summary-label {
+            color: #64766c;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .parties-page .summary-number {
+            font-weight: 800;
+            font-size: 25px;
+            color: #14532d;
+        }
+
+        .parties-page .party-avatar {
+            min-width: 44px;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: #e8f7ed;
+            color: #166534;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .parties-page .parties-table {
+            margin-bottom: 0;
+        }
+
+            .parties-page .parties-table th {
+                background: #f3f8f5;
+                color: #355746;
+                border-bottom: 1px solid #dce9df;
+                padding: 15px 13px;
+                font-size: 13px;
+                white-space: nowrap;
+            }
+
+            .parties-page .parties-table td {
+                vertical-align: middle;
+                padding: 15px 13px;
+            }
+
+            .parties-page .parties-table tbody tr:hover {
+                background: #fafdfa;
+            }
+
+        .parties-page .party-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+            .parties-page .party-actions .btn {
+                border-radius: 9px;
+                white-space: nowrap;
+                font-weight: 600;
+            }
+
+        .parties-page .filter-btn {
+            border-radius: 10px;
+            font-weight: 650;
+        }
+
+        .parties-page .form-control {
+            min-height: 43px;
+            border-radius: 10px;
+        }
+
+        .parties-page .empty-state {
+            padding: 60px 16px;
+            text-align: center;
+            color: #718176;
+        }
+
+        .parties-page .empty-symbol {
+            font-size: 38px;
+            margin-bottom: 10px;
+        }
+
+    @@media (max-width: 767px) {
+        .parties-page .parties-hero {
+            padding: 24px;
+        }
+
+        .parties-page .parties-panel {
+            padding: 15px;
+        }
+
+        .parties-page .parties-table {
+            min-width: 700px;
+        }
+    }
+</style>
+
+<div class="container py-4 py-lg-5 parties-page">
+    <div class="parties-hero mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="hero-kicker mb-2">DAWAJEN | BUSINESS PARTNERS</div>
+                <h2 class="fw-bold mb-2">الموردون والعملاء</h2>
+                <p class="mb-0" style="color:#dbf9e4;">
+                    إدارة الجهات التجارية، بيانات التواصل، وحالة حسابات الموردين والعملاء.
+                </p>
+            </div>
+            <a asp-controller="Parties" asp-action="Create"
+               class="btn btn-light text-success fw-bold px-4 py-2 rounded-3">
+                + إضافة مورد أو عميل
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success rounded-3" role="alert">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger rounded-3" role="alert">@TempData["Error"]</div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="summary-tile">
+                <div class="summary-label">نتائج البحث</div>
+                <div class="summary-number">@Model.Count</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="summary-tile">
+                <div class="summary-label">الموردون ضمن النتائج</div>
+                <div class="summary-number">@supplierCount</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="summary-tile">
+                <div class="summary-label">العملاء ضمن النتائج</div>
+                <div class="summary-number">@customerCount</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="summary-tile">
+                <div class="summary-label">الحسابات الفعالة ضمن النتائج</div>
+                <div class="summary-number">@activeCount</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="parties-panel">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h5 class="fw-bold m-0" style="color:#14532d;">سجل الأطراف التجارية</h5>
+            <span class="text-muted small">يمكنك عرض البيانات أو تعديلها أو حذفها</span>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a asp-action="Index" asp-route-type="all" asp-route-search="@search"
+               class="btn filter-btn @(type == "all" ? "btn-success" : "btn-outline-success")">الكل</a>
+            <a asp-action="Index" asp-route-type="supplier" asp-route-search="@search"
+               class="btn filter-btn @(type == "supplier" ? "btn-success" : "btn-outline-success")">الموردون</a>
+            <a asp-action="Index" asp-route-type="customer" asp-route-search="@search"
+               class="btn filter-btn @(type == "customer" ? "btn-success" : "btn-outline-success")">العملاء</a>
+        </div>
+
+        <form method="get" asp-controller="Parties" asp-action="Index" class="mb-4">
+            <input type="hidden" name="type" value="@type" />
+            <div class="row g-2">
+                <div class="col-12 col-md-9">
+                    <input name="search" value="@search" class="form-control"
+                           placeholder="ابحث بالاسم، الشركة، أو رقم الهاتف" aria-label="البحث عن مورد أو عميل" />
+                </div>
+                <div class="col-12 col-md-3">
+                    <button type="submit" class="btn btn-success w-100 py-2 rounded-3 fw-bold">بحث</button>
+                </div>
+            </div>
+        </form>
+
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover parties-table">
+                    <thead>
+                        <tr>
+                            <th>الاسم / الشركة</th>
+                            <th>النوع</th>
+                            <th>الهاتف</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var party in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="party-avatar">@(string.IsNullOrWhiteSpace(party.Name) ? "؟" : party.Name.Substring(0, 1))</span>
+                                        <div>
+                                            <div class="fw-bold">@party.Name</div>
+                                            @if (!string.IsNullOrWhiteSpace(party.CompanyName))
+                                            {
+                                                <div class="small text-muted">@party.CompanyName</div>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1 flex-wrap">
+                                        @if (party.IsSupplier)
+                                        {
+                                            <span class="badge bg-primary">مورد</span>
+                                        }
+                                        @if (party.IsCustomer)
+                                        {
+                                            <span class="badge bg-success">عميل</span>
+                                        }
+                                        @if (!party.IsSupplier && !party.IsCustomer)
+                                        {
+                                            <span class="text-muted">غير محدد</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td dir="ltr" class="text-end">@(party.Phone ?? "—")</td>
+                                <td>
+                                    @if (party.IsActive)
+                                    {
+                                        <span class="badge bg-success">فعال</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">موقوف</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="party-actions">
+                                        <a asp-controller="Parties" asp-action="Details" asp-route-id="@party.Id"
+                                           class="btn btn-sm btn-outline-success">التفاصيل</a>
+                                        <a asp-controller="Parties" asp-action="Edit" asp-route-id="@party.Id"
+                                           class="btn btn-sm btn-outline-secondary">تعديل</a>
+                                        @if (party.IsCustomer)
+                                        {
+                                            <a asp-controller="PartyStatements" asp-action="Details"
+                                               asp-route-id="@party.Id" asp-route-type="Customer"
+                                               class="btn btn-sm btn-success">كشف حركات العميل</a>
+                                        }
+                                        @if (party.IsSupplier)
+                                        {
+                                            <a asp-controller="PartyStatements" asp-action="Details"
+                                               asp-route-id="@party.Id" asp-route-type="Supplier"
+                                               class="btn btn-sm btn-outline-primary">كشف حركات المورد</a>
+                                        }
+                                        <form asp-controller="Parties" asp-action="Delete" asp-route-id="@party.Id"
+                                              method="post" class="d-inline"
+                                              onsubmit="return confirm('هل أنت متأكد من حذف «@party.Name»؟ سيختفي من قائمة الموردين والعملاء.');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">🗑 حذف</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="empty-symbol">📋</div>
+                <h6 class="fw-bold">لا توجد نتائج مطابقة</h6>
+                <p class="mb-3">جرّب البحث بكلمات مختلفة أو إضافة مورد أو عميل جديد.</p>
+                <a asp-action="Create" class="btn btn-success">إضافة جهة جديدة</a>
+            </div>
+        }
+    </div>
+
+    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary mt-3 rounded-3">
+        العودة للوحة التحكم
+    </a>
+</div>

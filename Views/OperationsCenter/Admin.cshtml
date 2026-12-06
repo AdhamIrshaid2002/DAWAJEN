@@ -1,0 +1,8 @@
+@model Dawajen.ViewModels.AdminOperationsViewModel
+@{ ViewData["Title"] = "مراقبة إدارة النظام"; }
+<link rel="stylesheet" href="~/css/dawajen-operations.css" asp-append-version="true" />
+<div class="container py-4 dj-ops" dir="rtl">
+ <header class="dj-ops-hero"><div><p class="dj-ops-eyebrow">DAWAJEN · ADMIN CENTER</p><h1>مراقبة إدارة النظام</h1><p>ملخص البركسات وحسابات التشغيل.</p></div></header>
+ <div class="dj-ops-metrics"><a class="dj-ops-metric" asp-controller="Barns" asp-action="Index"><span>إجمالي البركسات</span><strong>@Model.Barns</strong></a><a class="dj-ops-metric" asp-controller="Barns" asp-action="Index"><span>بركسات نشطة</span><strong>@Model.ActiveBarns</strong></a><a class="dj-ops-metric" asp-controller="Customers" asp-action="Index"><span>تعيينات الموظفين</span><strong>@Model.AssignedEmployees</strong></a><a class="dj-ops-metric" asp-controller="Barns" asp-action="Index"><span>بركسات غير معيّن لها موظف</span><strong>@Model.UnassignedBarns</strong></a></div>
+ <section class="dj-ops-panel"><h2>إدارة ومتابعة</h2><p>هذا الملخص إداري ولا يخلط القيود المالية بين البركسات.</p><div class="dj-ops-links"><a asp-controller="Barns" asp-action="Index">إدارة البركسات</a><a asp-controller="Customers" asp-action="Index">حسابات الموظفين</a><a asp-controller="Dashboard" asp-action="Index">اللوحة الرئيسية</a></div></section>
+</div>

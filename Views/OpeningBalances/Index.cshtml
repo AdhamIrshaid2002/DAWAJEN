@@ -1,0 +1,109 @@
+﻿@model IEnumerable<Dawajen.Models.OpeningBalance>
+
+@{
+    ViewData["Title"] = "الأرصدة الافتتاحية";
+}
+
+<div class="container py-4" dir="rtl">
+
+    <div class="d-flex justify-content-between
+        align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+            <h2 class="fw-bold text-success">
+                💰 الأرصدة الافتتاحية
+            </h2>
+
+            <p class="text-muted mb-0">
+                سجل الأرصدة الافتتاحية للصناديق والبنوك
+            </p>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+
+            <a asp-action="Create"
+               class="btn btn-success px-4">
+                + إضافة رصيد افتتاحي
+            </a>
+
+            <a asp-controller="MoneyAccounts"
+               asp-action="Index"
+               class="btn btn-outline-success">
+                الصندوق والبنوك
+            </a>
+
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success rounded-4">
+            @TempData["Success"]
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5">
+                    <h5>لا توجد أرصدة افتتاحية مسجلة</h5>
+                    <p class="text-muted">
+                        يمكنك إضافة أول رصيد من الزر أعلاه.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-success">
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>الصندوق / البنك</th>
+                                <th>الحساب المقابل</th>
+                                <th>المبلغ</th>
+                                <th>البيان</th>
+                                <th>رقم القيد</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        @item.OpeningDate.ToString("yyyy-MM-dd")
+                                    </td>
+
+                                    <td class="fw-bold">
+                                        @item.MoneyAccount.Name
+                                    </td>
+
+                                    <td>
+                                        @item.CounterAccountingAccount.Name
+                                    </td>
+
+                                    <td class="text-success fw-bold">
+                                        @item.Amount.ToString("N2") ₪
+                                    </td>
+
+                                    <td>@item.Description</td>
+
+                                    <td>@item.JournalEntryId</td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+        </div>
+    </div>
+</div>

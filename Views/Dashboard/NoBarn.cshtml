@@ -1,0 +1,22 @@
+﻿@{
+    ViewData["Title"] = "لا يوجد بركس";
+}
+
+<div class="container mt-5" dir="rtl">
+    <div class="alert alert-warning">
+        لم يتم تخصيص بركس لهذا الحساب بعد.
+        يرجى التواصل مع مدير النظام.
+    </div>
+
+    <form asp-controller="Account"
+          asp-action="Logout"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <button class="btn btn-outline-danger"
+                type="submit">
+            تسجيل الخروج
+        </button>
+    </form>
+</div>

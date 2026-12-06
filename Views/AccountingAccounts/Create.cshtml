@@ -1,0 +1,239 @@
+﻿@model Dawajen.ViewModels.AccountingAccountCreateViewModel
+
+@{
+    ViewData["Title"] = "إضافة حساب محاسبي جديد";
+}
+
+<style>
+    .account-page {
+        direction: rtl;
+        text-align: right;
+    }
+
+    .account-card {
+        max-width: 750px;
+        margin: auto;
+        border: none;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+    }
+
+    .account-header {
+        background: linear-gradient(135deg, #14532d, #15803d);
+        color: white;
+        padding: 28px;
+    }
+
+        .account-header h4 {
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .account-header p {
+            margin-bottom: 0;
+            color: #dcfce7;
+            font-size: 14px;
+        }
+
+    .account-body {
+        padding: 30px;
+        background: white;
+    }
+
+    .account-label {
+        color: #334155;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .account-input {
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 12px 14px;
+        min-height: 48px;
+    }
+
+        .account-input:focus {
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+        }
+
+    .account-note {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 12px;
+        padding: 16px;
+        color: #166534;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .account-submit {
+        background: #15803d;
+        border: none;
+        border-radius: 10px;
+        padding: 13px;
+        font-weight: 700;
+    }
+
+        .account-submit:hover {
+            background: #166534;
+        }
+
+    .account-cancel {
+        border-radius: 10px;
+        padding: 12px;
+        font-weight: 600;
+    }
+
+    @@media (max-width: 576px) {
+        .account-body {
+            padding: 20px;
+        }
+
+        .account-header {
+            padding: 22px;
+        }
+    }
+</style>
+
+<div class="container account-page py-4 mb-5">
+
+    <div class="account-card">
+
+        <div class="account-header">
+            <h4>
+                إضافة حساب محاسبي جديد
+            </h4>
+
+            <p>
+                إنشاء حساب فرعي وربطه بشجرة الحسابات
+                الخاصة بالبركس
+            </p>
+        </div>
+
+        <div class="account-body">
+
+            <div class="account-note mb-4">
+                <strong>ملاحظة محاسبية:</strong>
+                الحساب الجديد سيكون مرتبطاً ببركسك،
+                وسيأخذ تصنيفه المحاسبي من الحساب الأب.
+
+                <div class="mt-2">
+                    مثال: لإنشاء صندوق مبيعات، اختر
+                    حساب الصناديق المناسب كحساب أب،
+                    ثم أدخل رقم الحساب واسمه.
+                </div>
+            </div>
+
+            <form asp-controller="AccountingAccounts"
+                  asp-action="Create"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3">
+                </div>
+
+                <!-- Parent Account -->
+                <div class="mb-4">
+
+                    <label asp-for="ParentId"
+                           class="form-label account-label">
+                        الحساب الأب
+                    </label>
+
+                    <select asp-for="ParentId"
+                            asp-items="Model.ParentAccounts"
+                            class="form-select account-input">
+
+                        <option value="0">
+                            اختر الحساب الأب
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="ParentId"
+                          class="text-danger small">
+                    </span>
+
+                    <div class="form-text">
+                        سيتم ربط الحساب الجديد
+                        بالحساب الأب الذي تختاره.
+                    </div>
+
+                </div>
+
+                <!-- Account Code -->
+                <div class="mb-4">
+
+                    <label asp-for="Code"
+                           class="form-label account-label">
+                        رقم الحساب
+                    </label>
+
+                    <input asp-for="Code"
+                           class="form-control account-input"
+                           maxlength="12"
+                           inputmode="numeric"
+                           autocomplete="off"
+                           placeholder="مثال: 1111" />
+
+                    <span asp-validation-for="Code"
+                          class="text-danger small">
+                    </span>
+
+                    <div class="form-text">
+                        أدخل رقماً فريداً للحساب
+                        ضمن شجرة حسابات البركس.
+                    </div>
+
+                </div>
+
+                <!-- Account Name -->
+                <div class="mb-4">
+
+                    <label asp-for="Name"
+                           class="form-label account-label">
+                        اسم الحساب
+                    </label>
+
+                    <input asp-for="Name"
+                           class="form-control account-input"
+                           maxlength="150"
+                           placeholder="مثال: صندوق المبيعات" />
+
+                    <span asp-validation-for="Name"
+                          class="text-danger small">
+                    </span>
+
+                </div>
+
+                <!-- Submit -->
+                <div class="d-grid gap-2">
+
+                    <button type="submit"
+                            class="btn btn-success account-submit">
+                        حفظ الحساب المحاسبي
+                    </button>
+
+                    <a asp-controller="AccountingAccounts"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary account-cancel">
+                        إلغاء والعودة لشجرة الحسابات
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

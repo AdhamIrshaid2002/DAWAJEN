@@ -1,0 +1,16 @@
+/* Login uses Layout=null, therefore a separate stylesheet is loaded after inline rules. */
+body.dj-login-gold{background:radial-gradient(ellipse at 18% 22%,#243955 0,transparent 40%),linear-gradient(135deg,#091321,#0C1D32 62%,#1B2231)!important;color:#E9EDF5!important}
+.dj-login-gold .login-box{background:linear-gradient(140deg,#182C46,#0D1B30)!important;color:#EAF0F9!important;border:1px solid #5B5360!important;box-shadow:0 26px 70px #0006!important}
+.dj-login-gold .brand h1{color:#F1D49B!important;letter-spacing:3px!important}
+.dj-login-gold .brand h2{color:#F6F5F3!important}
+.dj-login-gold .brand p,.dj-login-gold .footer{color:#B9C4D4!important}
+.dj-login-gold label{color:#E6EBF2!important}
+.dj-login-gold .input{background:#0A192C!important;color:#EFF4F9!important;border:1px solid #51617A!important}
+.dj-login-gold .input:focus{border-color:#E6C27D!important;box-shadow:0 0 0 3px #D8B36A33!important}
+.dj-login-gold .input::placeholder{color:#A0AEC1!important}
+.dj-login-gold .btn{background:linear-gradient(135deg,#F4DAA4,#BC934F)!important;color:#101A2A!important}
+.dj-login-gold .btn:hover{background:linear-gradient(135deg,#FFE8BC,#D6AC64)!important}
+.dj-login-gold .password-toggle{background:#28374B!important;color:#F2D69B!important;border:1px solid #80683F!important}
+.dj-login-gold .error{color:#F8AAB4!important}
+
+.dj-login-gold .dj-login-logo{display:block;object-fit:contain;width:128px;height:116px;margin:0 auto 8px;border-radius:16px;background:#081220}

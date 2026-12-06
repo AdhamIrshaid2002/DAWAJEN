@@ -1,0 +1,177 @@
+﻿@model Dawajen.Models.JournalEntry
+
+@{
+    ViewData["Title"] = "تفاصيل القيد";
+
+    bool posted = Model.Status == "Posted";
+
+    decimal totalDebit = Model.Lines.Sum(x => x.Debit);
+    decimal totalCredit = Model.Lines.Sum(x => x.Credit);
+}
+
+<div class="container py-4" dir="rtl">
+
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+
+        <div class="card-body p-4">
+
+            <div class="d-flex justify-content-between
+                align-items-start flex-wrap gap-3">
+
+                <div>
+                    <h2 class="fw-bold text-success">
+                        قيد يومي #@Model.Id
+                    </h2>
+
+                    <p class="text-muted mb-1">
+                        التاريخ:
+                        @Model.EntryDate.ToString("yyyy-MM-dd")
+                    </p>
+
+                    <p class="text-muted mb-0">
+                        المرجع:
+                        @(Model.ReferenceNumber ?? "لا يوجد")
+                    </p>
+                </div>
+
+                @if (posted)
+                {
+                    <span class="badge bg-success px-3 py-2">
+                        مرحّل
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-warning text-dark px-3 py-2">
+                        مسودة
+                    </span>
+                }
+            </div>
+
+            <hr />
+
+            <h5 class="fw-bold">بيان القيد</h5>
+            <p>@Model.Description</p>
+
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="card shadow-sm border-0 rounded-4">
+
+        <div class="card-body p-4">
+
+            <h4 class="fw-bold text-success mb-3">
+                تفاصيل الحسابات
+            </h4>
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>رقم الحساب</th>
+                            <th>اسم الحساب</th>
+                            <th>مدين</th>
+                            <th>دائن</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var line in Model.Lines.OrderBy(x => x.Id))
+                        {
+                            <tr>
+                                <td>@line.AccountingAccount.Code</td>
+
+                                <td>@line.AccountingAccount.Name</td>
+
+                                <td>
+                                    @line.Debit.ToString("N2")
+                                </td>
+
+                                <td>
+                                    @line.Credit.ToString("N2")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                    <tfoot class="table-light">
+                        <tr>
+                            <th colspan="2">الإجمالي</th>
+
+                            <th>@totalDebit.ToString("N2")</th>
+
+                            <th>@totalCredit.ToString("N2")</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            @if (totalDebit == totalCredit && totalDebit > 0)
+            {
+                <div class="alert alert-success">
+                    القيد متوازن.
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-danger">
+                    القيد غير متوازن.
+                </div>
+            }
+
+            @if (!posted)
+            {
+                <form asp-action="Post"
+                      asp-route-id="@Model.Id"
+                      method="post"
+                      onsubmit="return confirm('هل أنت متأكد من ترحيل القيد؟ لن تتمكن من تعديله بعد ذلك.');">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            class="btn btn-success"
+                            disabled="@(totalDebit != totalCredit || totalDebit <= 0)">
+                        اعتماد وترحيل القيد
+                    </button>
+
+                </form>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    تم اعتماد هذا القيد وترحيله بتاريخ:
+                    @Model.PostedAt?.ToString("yyyy-MM-dd HH:mm")
+                    (UTC).
+                </div>
+            }
+
+            <div class="mt-4 d-flex gap-2">
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    العودة للقيود اليومية
+                </a>
+
+                <a href="javascript:window.print()"
+                   class="btn btn-outline-success">
+                    طباعة القيد
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>

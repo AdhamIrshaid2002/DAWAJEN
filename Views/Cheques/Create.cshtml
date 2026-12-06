@@ -1,0 +1,157 @@
+﻿@model Dawajen.ViewModels.ChequeCreateViewModel
+
+@{
+    bool isReceived = Model.Direction == "Received";
+
+    ViewData["Title"] = isReceived
+        ? "تسجيل شيك وارد"
+        : "تسجيل شيك صادر";
+}
+
+<div class="container py-4" dir="rtl">
+
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-header text-white p-4"
+             style="background:linear-gradient(120deg,#14532d,#15803d)">
+
+            <h3 class="fw-bold mb-2">
+                @(isReceived ? "📥 تسجيل شيك وارد" : "📤 تسجيل شيك صادر")
+            </h3>
+
+            <p class="mb-0">
+                أدخل بيانات الشيك لمتابعته في النظام.
+            </p>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form asp-action="Create" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input asp-for="Direction" type="hidden" />
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3"></div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">
+                            رقم الشيك
+                        </label>
+                        <input asp-for="ChequeNumber"
+                               class="form-control"
+                               placeholder="مثال: 001245" />
+                        <span asp-validation-for="ChequeNumber"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">
+                            اسم البنك
+                        </label>
+                        <input asp-for="BankName"
+                               class="form-control"
+                               placeholder="اسم البنك المسحوب عليه" />
+                        <span asp-validation-for="BankName"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">
+                            تاريخ إصدار الشيك
+                        </label>
+                        <input asp-for="IssueDate"
+                               type="date"
+                               class="form-control" />
+                        <span asp-validation-for="IssueDate"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">
+                            تاريخ الاستحقاق
+                        </label>
+                        <input asp-for="DueDate"
+                               type="date"
+                               class="form-control" />
+                        <span asp-validation-for="DueDate"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">
+                            المبلغ (شيكل)
+                        </label>
+                        <input asp-for="Amount"
+                               type="number"
+                               min="0.01"
+                               step="0.01"
+                               class="form-control" />
+                        <span asp-validation-for="Amount"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">
+                            @(isReceived ? "العميل" : "المورد")
+                        </label>
+
+                        <select asp-for="PartyId"
+                                asp-items="Model.Parties"
+                                class="form-select">
+                            <option value="">
+                                اختر الجهة (اختياري)
+                            </option>
+                        </select>
+
+                        <span asp-validation-for="PartyId"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-bold">
+                            ملاحظات
+                        </label>
+                        <textarea asp-for="Notes"
+                                  rows="3"
+                                  class="form-control"
+                                  placeholder="ملاحظات على الشيك"></textarea>
+                        <span asp-validation-for="Notes"
+                              class="text-danger"></span>
+                    </div>
+
+                </div>
+
+                <div class="alert alert-info mt-4">
+                    تسجيل الشيك لا يضيف أو يخصم أموالاً
+                    من البنك تلقائياً. سيتم الربط
+                    المحاسبي عند تطوير التسوية والتحصيل.
+                </div>
+
+                <div class="d-flex gap-2 flex-wrap mt-4">
+
+                    <button type="submit"
+                            class="btn btn-success px-4">
+                        حفظ الشيك
+                    </button>
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary px-4">
+                        إلغاء
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

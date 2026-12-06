@@ -1,0 +1,51 @@
+@model Dawajen.ViewModels.DailyConsumptionViewModel
+@{
+    ViewData["Title"] = "الاستهلاك اليومي";
+    var today = DateTime.Today;
+}
+<style>
+ .dc-page{direction:rtl;color:#182e3d}.dc-panel{background:#fffdf9;border:1px solid #e6dfd1;border-radius:18px;padding:24px;box-shadow:0 5px 20px #11243a0a;margin-bottom:20px}
+ .dc-page h2,.dc-page h4{color:#172c43}.dc-head{background:#142c42;color:#fff;border-radius:18px;padding:25px;margin-bottom:18px}.dc-head h2{color:#fff}
+ .dc-page label{font-weight:700;margin-bottom:7px;display:block}.dc-page .form-control,.dc-page .form-select{border-radius:10px;min-height:44px;color:#162a3e;background:#fff}
+ .dc-line{background:#f8f4ec;border:1px solid #e5dccb;border-radius:12px;padding:15px;margin-bottom:10px}
+ .dc-page .btn-primary{background:#173953;border-color:#173953;color:#fff}.dc-page .btn-outline-primary{border-color:#b68d44;color:#624916}
+ @@media(max-width:640px){.dc-panel{padding:15px}}
+</style>
+<div class="container py-4 dc-page">
+ <div class="dc-head"><h2 class="h4 fw-bold mb-2">الاستهلاك اليومي — @Model.CycleName</h2><div>سجّل العلف والأدوية والفيتامينات والمطهرات التي استُهلكت فعلياً.</div></div>
+ <div class="alert alert-info">كل كمية تحفظها هنا <strong>تُخصم من المخزون فوراً</strong> وتُربط بتكلفة الدورة. لا تسجّلها مرة ثانية من حركات المخزون. الكهرباء والمياه والأجور تُسجّل كمصروفات أو خدمات في الفواتير، وليس هنا.</div>
+ <div class="dc-panel">
+ <form asp-controller="DailyConsumption" asp-action="Create" method="post" id="dailyForm">
+  @Html.AntiForgeryToken()
+  <input asp-for="CycleId" type="hidden" />
+  <div asp-validation-summary="All" class="text-danger mb-3"></div>
+  <h4 class="h6 fw-bold">تاريخ الاستهلاك</h4>
+  <div class="row g-2 mb-4">
+   <div class="col-md-4"><label asp-for="Day">اليوم</label><select asp-for="Day" class="form-select">@for (int d=1; d<=31; d++){<option value="@d">@d</option>}</select></div>
+   <div class="col-md-4"><label asp-for="Month">الشهر</label><select asp-for="Month" class="form-select">@for(int m=1;m<=12;m++){<option value="@m">@m</option>}</select></div>
+   <div class="col-md-4"><label asp-for="Year">السنة</label><select asp-for="Year" class="form-select">@for(int y=Math.Max(Model.CycleStartDate.Year, today.Year-2); y<=today.Year; y++){<option value="@y">@y</option>}</select></div>
+  </div>
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><h4 class="h6 fw-bold mb-0">الأصناف المستهلكة</h4><button type="button" id="dcAdd" class="btn btn-outline-primary">+ إضافة صنف آخر</button></div>
+  <div id="dcLines">
+   @for(int i=0;i<Model.Lines.Count;i++){
+    <div class="dc-line" data-row><div class="row g-2 align-items-end">
+      <div class="col-md-7"><label>الصنف من المخزون</label><select name="Lines[@i].StockItemId" class="form-select" required><option value="">اختر الصنف</option>@foreach(var item in Model.StockItems){<option value="@item.Value" selected="@(item.Value == Model.Lines[i].StockItemId.ToString())">@item.Text</option>}</select></div>
+      <div class="col-md-3"><label>الكمية المستهلكة</label><input name="Lines[@i].Quantity" type="number" min="0.001" step="0.001" value="@Model.Lines[i].Quantity.ToString(System.Globalization.CultureInfo.InvariantCulture)" class="form-control" required /></div>
+      <div class="col-md-2"><button type="button" class="btn btn-outline-danger w-100 dc-remove">حذف</button></div>
+    </div></div>
+   }
+  </div>
+  <div class="mb-3"><label asp-for="Notes">سبب الاستهلاك / ملاحظات</label><input asp-for="Notes" class="form-control" maxlength="300" placeholder="مثلاً: تغذية الصيصان صباحاً — أو إعطاء فيتامينات" /></div>
+  <div class="d-flex flex-wrap gap-2"><button type="submit" class="btn btn-primary px-4" id="dcSave">حفظ وخصم الكميات</button><a asp-action="History" asp-route-cycleId="@Model.CycleId" class="btn btn-outline-secondary">سجل الاستهلاك</a><a asp-controller="ProductionCycles" asp-action="Details" asp-route-id="@Model.CycleId" class="btn btn-outline-secondary">العودة للدورة</a></div>
+ </form></div>
+</div>
+<template id="dcTemplate"><div class="dc-line" data-row><div class="row g-2 align-items-end"><div class="col-md-7"><label>الصنف من المخزون</label><select name="Lines[__i__].StockItemId" class="form-select" required><option value="">اختر الصنف</option>@foreach(var item in Model.StockItems){<option value="@item.Value">@item.Text</option>}</select></div><div class="col-md-3"><label>الكمية المستهلكة</label><input name="Lines[__i__].Quantity" type="number" min="0.001" step="0.001" value="1" class="form-control" required /></div><div class="col-md-2"><button type="button" class="btn btn-outline-danger w-100 dc-remove">حذف</button></div></div></div></template>
+<script>
+(() => {
+ const box=document.getElementById('dcLines'), form=document.getElementById('dailyForm');
+ function renumber(){[...box.querySelectorAll('[data-row]')].forEach((row,i)=>row.querySelectorAll('[name]').forEach(input=>input.name=input.name.replace(/Lines\[\d+\]/,`Lines[${i}]`)));}
+ document.getElementById('dcAdd').addEventListener('click',()=>{if(box.children.length>=30){alert('الحد الأقصى 30 صنفاً');return;}box.insertAdjacentHTML('beforeend',document.getElementById('dcTemplate').innerHTML.replaceAll('__i__',box.children.length));renumber();});
+ box.addEventListener('click',e=>{if(!e.target.classList.contains('dc-remove'))return;if(box.children.length===1){alert('يجب أن يبقى صنف واحد على الأقل');return;}e.target.closest('[data-row]').remove();renumber();});
+ form.addEventListener('submit',e=>{renumber();if(!confirm('سيتم خصم الكميات من المخزون فوراً. هل تأكدت من صحتها؟'))e.preventDefault();});
+})();
+</script>

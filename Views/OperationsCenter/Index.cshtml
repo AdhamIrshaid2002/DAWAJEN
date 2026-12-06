@@ -1,0 +1,39 @@
+@model Dawajen.ViewModels.OperationsCenterViewModel
+@{
+ ViewData["Title"] = "الإدارة والمراقبة";
+}
+<link rel="stylesheet" href="~/css/dawajen-operations.css" asp-append-version="true" />
+<div class="container py-4 dj-ops" dir="rtl">
+ <header class="dj-ops-hero">
+  <div><p class="dj-ops-eyebrow">DAWAJEN · OPERATIONS CENTER</p><h1>الإدارة والمراقبة</h1><p>نظرة على وضع البركس والمحاسبة والتنبيهات — @Model.BarnName</p></div>
+  <div class="dj-ops-date">@Model.Today.ToString("yyyy-MM-dd")</div>
+ </header>
+ <div class="dj-ops-metrics">
+  <a class="dj-ops-metric" asp-controller="Invoices" asp-action="Index"><span>فواتير مسودة</span><strong>@Model.DraftInvoices</strong><small>بحاجة مراجعة واعتماد</small></a>
+  <a class="dj-ops-metric" asp-controller="Cheques" asp-action="Index"><span>الشيكات قيد المتابعة</span><strong>@Model.PendingCheques</strong><small>الواردة والصادرة</small></a>
+  <a class="dj-ops-metric" asp-controller="FarmOperations" asp-action="Index"><span>أصناف منخفضة</span><strong>@Model.LowStockItems</strong><small>وصلت للحد الأدنى</small></a>
+  <a class="dj-ops-metric" asp-controller="ProductionCycles" asp-action="Index"><span>دورات نشطة</span><strong>@Model.ActiveCycles</strong><small>التربية والإنتاج</small></a>
+ </div>
+ <section class="dj-ops-panel">
+  <div class="dj-ops-panel-head"><div><h2>مركز الإشعارات</h2><p>تنبيهات مباشرة من بيانات النظام عند فتح الصفحة، وليست رسائل مدفوعة للهاتف.</p></div><input id="djNoticeSearch" class="form-control" type="search" placeholder="ابحث في التنبيهات ..." aria-label="بحث التنبيهات"/></div>
+  <div class="dj-ops-filters" aria-label="تصفية الإشعارات"><button type="button" class="active" data-filter="all">الكل</button><button type="button" data-filter="accounting">المحاسبة</button><button type="button" data-filter="cheques">الشيكات</button><button type="button" data-filter="stock">المخزون</button><button type="button" data-filter="invoices">الفواتير</button></div>
+  <div id="djNotices" class="dj-ops-notices">
+  @foreach (var n in Model.Notices)
+  {
+    <article class="dj-ops-notice @n.Severity" data-category="@n.Category">
+     <div><h3>@n.Title</h3><p>@n.Description</p></div>
+     <a asp-controller="@n.Controller" asp-action="@n.Action" asp-route-id="@n.RouteId" class="dj-ops-go">فتح القسم</a>
+    </article>
+  }
+  </div>
+  <p id="djNoNotices" class="text-muted d-none">ما في نتائج مطابقة للبحث.</p>
+ </section>
+ <section class="dj-ops-panel">
+  <div class="dj-ops-panel-head"><div><h2>المراقبة المحاسبية</h2><p>فحص توازن القيود اليومية المُرحّلة بما فيها القيود العكسية.</p></div></div>
+  <div class="dj-ops-finance-grid"><div><span>عدد القيود المُرحّلة</span><strong>@Model.PostedJournalEntries</strong></div><div><span>إجمالي المدين</span><strong>@Model.PostedDebits.ToString("N2") ₪</strong></div><div><span>إجمالي الدائن</span><strong>@Model.PostedCredits.ToString("N2") ₪</strong></div><div><span>قيود غير متوازنة</span><strong class="@(Model.UnbalancedJournalEntries == 0 ? "ok" : "bad")">@Model.UnbalancedJournalEntries</strong></div></div>
+  <div class="dj-ops-links"><a asp-controller="JournalEntries" asp-action="Index">القيود اليومية</a><a asp-controller="MoneyAccounts" asp-action="Index">الصندوق والبنوك</a><a asp-controller="CashVouchers" asp-action="Index">السندات</a><a asp-controller="PartyOpeningBalances" asp-action="Index">الأرصدة الافتتاحية</a><a asp-controller="Parties" asp-action="Index">العملاء والموردون</a></div>
+  <p class="dj-ops-note">مجموع المدين والدائن هنا مؤشر رقابي وليس رصيد البنك أو صافي الربح. كشف الذمم النهائي يعتمد أيضاً على ربط كل حركة بالعميل أو المورد.</p>
+ </section>
+ <section class="dj-ops-panel"><div class="dj-ops-panel-head"><div><h2>إجراءات سريعة</h2><p>الدخول لكل قسم من مكان واحد.</p></div></div><div class="dj-ops-links"><a asp-controller="Invoices" asp-action="Create" asp-route-type="Sale">+ فاتورة بيع</a><a asp-controller="Invoices" asp-action="Create" asp-route-type="Purchase">+ فاتورة شراء</a><a asp-controller="FarmOperations" asp-action="Movement">+ حركة مخزون</a><a asp-controller="Cheques" asp-action="Index">متابعة الشيكات</a><a asp-controller="CycleInsights" asp-action="Index">تحليل الدورات</a><a asp-controller="CycleCost" asp-action="Index">تكلفة الإنتاج</a></div></section>
+</div>
+<script src="~/js/dawajen-operations.js" asp-append-version="true"></script>

@@ -1,0 +1,151 @@
+﻿@model Dawajen.ViewModels.MoneyAccountCreateViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "إضافة صندوق أو حساب بنكي";
+
+    var options = ViewBag.AccountOptions
+        as List<SelectListItem>
+        ?? new List<SelectListItem>();
+}
+
+<div class="container py-4" dir="rtl">
+
+    <div class="card border-0 shadow-sm rounded-4 mx-auto"
+         style="max-width:750px;">
+
+        <div class="card-header text-white p-4"
+             style="background:#166534;">
+
+            <h3 class="fw-bold mb-0">
+                إضافة صندوق أو حساب بنكي
+            </h3>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form asp-action="Create" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">
+                        نوع الحساب
+                    </label>
+
+                    <select asp-for="Kind"
+                            id="accountKind"
+                            class="form-select">
+
+                        <option value="Cash">صندوق نقدي</option>
+                        <option value="Bank">حساب بنكي</option>
+                    </select>
+
+                    <div class="form-text">
+                        بعد تغيير النوع، ستُحدّث
+                        قائمة الحسابات المحاسبية.
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Name"
+                           class="form-label fw-bold">
+                    </label>
+
+                    <input asp-for="Name"
+                           class="form-control"
+                           placeholder="مثال: الصندوق الرئيسي" />
+
+                    <span asp-validation-for="Name"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">
+                        الحساب من شجرة الحسابات
+                    </label>
+
+                    <select asp-for="AccountingAccountId"
+                            asp-items="options"
+                            class="form-select">
+
+                        <option value="0">
+                            اختر الحساب المحاسبي
+                        </option>
+                    </select>
+
+                    <span asp-validation-for="AccountingAccountId"
+                          class="text-danger"></span>
+
+                    <div class="form-text">
+                        لا يمكن استخدام حساب محاسبي
+                        مرتبط بصندوق أو بنك آخر.
+                    </div>
+                </div>
+
+                <div id="bankFields">
+
+                    <div class="mb-3">
+                        <label asp-for="BankName"
+                               class="form-label fw-bold">
+                        </label>
+
+                        <input asp-for="BankName"
+                               class="form-control"
+                               placeholder="اسم البنك" />
+
+                        <span asp-validation-for="BankName"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="BankAccountNumber"
+                               class="form-label fw-bold">
+                        </label>
+
+                        <input asp-for="BankAccountNumber"
+                               class="form-control"
+                               autocomplete="off"
+                               placeholder="اختياري" />
+                    </div>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-success w-100 fw-bold">
+                    حفظ
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary w-100 mt-2">
+                    إلغاء
+                </a>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const kind = document.getElementById("accountKind");
+        const bankFields = document.getElementById("bankFields");
+
+        function updateFields() {
+            bankFields.style.display =
+                kind.value === "Bank" ? "block" : "none";
+        }
+
+        kind.addEventListener("change", function() {
+            const target = new URL(window.location.href);
+            target.searchParams.set("kind", kind.value);
+            window.location.href = target.toString();
+        });
+
+        updateFields();
+    });
+</script>

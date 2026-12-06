@@ -1,0 +1,7 @@
+@model List<Dawajen.Models.FarmStockMovement>
+@{ViewData["Title"]="سجل حركات المخزون";}
+<div class="container py-4" dir="rtl"><h2 class="fw-bold text-success">سجل حركات المخزون</h2>
+<p class="text-muted">سجل تدقيق غير قابل للحذف المباشر. لتصحيح خطأ في كمية، سجّل حركة تعويضية موثقة، وراجع التكلفة مع المحاسب.</p>
+<a asp-action="Movement" class="btn btn-success mb-3">+ حركة جديدة</a><a asp-action="Index" class="btn btn-outline-secondary mb-3">المخزون</a>
+<div class="table-responsive border rounded-4 p-3"><table class="table table-striped"><thead><tr><th>التاريخ</th><th>الصنف</th><th>الحركة</th><th>الكمية</th><th>التكلفة/وحدة</th><th>القيمة التشغيلية</th><th>رقم بند الفاتورة</th><th>السبب</th></tr></thead>
+<tbody>@foreach(var x in Model){<tr><td>@x.MovementDate.ToString("yyyy-MM-dd")</td><td>@x.FarmStockItem.Name</td><td>@(x.Kind=="Receipt"?"إدخال":"صرف")</td><td>@x.Quantity.ToString("N3")</td><td>@x.UnitCost.ToString("N4") ₪</td><td>@((x.Quantity*x.UnitCost).ToString("N2")) ₪</td><td>@(x.InvoiceLineId?.ToString()??"—")</td><td>@x.Description</td></tr>}</tbody></table></div></div>

@@ -1,0 +1,397 @@
+﻿@model IEnumerable<Dawajen.Models.MoneyAccount>
+
+@{
+    ViewData["Title"] = "الصندوق والحسابات البنكية";
+
+    var balances =
+        ViewBag.AccountBalances as Dictionary<int, decimal>
+        ?? new Dictionary<int, decimal>();
+
+    decimal totalCash = ViewBag.TotalCash is decimal cash
+        ? cash : 0m;
+
+    decimal totalBank = ViewBag.TotalBank is decimal bank
+        ? bank : 0m;
+
+    decimal totalBalance = totalCash + totalBank;
+}
+
+<style>
+    .money-page {
+        direction: rtl;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    .money-header {
+        background: linear-gradient(125deg, #14532d, #15803d);
+        color: white;
+        border-radius: 22px;
+        padding: 30px;
+        margin-bottom: 25px;
+    }
+
+        .money-header h2 {
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+    .money-summary {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 22px;
+        height: 100%;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.035);
+    }
+
+        .money-summary .summary-label {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .money-summary .summary-value {
+            font-size: 27px;
+            font-weight: 800;
+            color: #166534;
+            overflow-wrap: anywhere;
+        }
+
+    .money-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 24px;
+        height: 100%;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.035);
+        transition: 0.2s ease;
+    }
+
+        .money-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.07);
+            border-color: #86efac;
+        }
+
+    .money-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 54px;
+        height: 54px;
+        border-radius: 15px;
+        background: #dcfce7;
+        font-size: 27px;
+        margin-bottom: 15px;
+    }
+
+    .money-name {
+        font-size: 19px;
+        font-weight: 800;
+        color: #14532d;
+        margin-bottom: 8px;
+    }
+
+    .money-detail {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .money-balance {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 14px;
+        padding: 17px;
+        margin-top: 18px;
+    }
+
+        .money-balance .balance-label {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 7px;
+        }
+
+        .money-balance .balance-value {
+            font-size: 25px;
+            font-weight: 800;
+            color: #15803d;
+            overflow-wrap: anywhere;
+        }
+
+        .money-balance .negative {
+            color: #dc2626;
+        }
+
+    .money-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .money-section-title {
+        color: #14532d;
+        font-size: 22px;
+        font-weight: 800;
+        margin-bottom: 18px;
+    }
+
+    @@media (max-width: 768px) {
+        .money-header {
+            padding: 22px;
+        }
+
+        .money-summary .summary-value {
+            font-size: 23px;
+        }
+
+        .money-card {
+            padding: 19px;
+        }
+    }
+</style>
+
+<div class="container py-4 money-page">
+
+    <!-- رأس الصفحة -->
+    <div class="money-header">
+
+        <div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-3">
+
+            <div>
+                <h2>💰 الصندوق والحسابات البنكية</h2>
+
+                <p class="mb-0" style="color:#dcfce7;">
+                    إدارة الصناديق والبنوك وعرض الأرصدة
+                    المحاسبية الحالية الخاصة بالبركس
+                </p>
+            </div>
+
+            <a asp-controller="MoneyTransfers"
+               asp-action="Index"
+               class="btn btn-light fw-bold rounded-3 px-4">
+                💸 التحويلات المالية
+            </a>
+
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success rounded-4">
+            @TempData["Success"]
+        </div>
+    }
+
+    <!-- ملخص الأرصدة -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-md-4">
+            <div class="money-summary">
+                <div class="summary-label">
+                    💵 إجمالي أرصدة الصناديق
+                </div>
+
+                <div class="summary-value"
+                     style="color:@(totalCash < 0 ? "#dc2626" : "#166534")">
+                    @totalCash.ToString("N2") ₪
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="money-summary">
+                <div class="summary-label">
+                    🏦 إجمالي أرصدة البنوك
+                </div>
+
+                <div class="summary-value"
+                     style="color:@(totalBank < 0 ? "#dc2626" : "#166534")">
+                    @totalBank.ToString("N2") ₪
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="money-summary">
+                <div class="summary-label">
+                    📊 إجمالي السيولة الدفترية
+                </div>
+
+                <div class="summary-value"
+                     style="color:@(totalBalance < 0 ? "#dc2626" : "#166534")">
+                    @totalBalance.ToString("N2") ₪
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- أزرار الإضافة -->
+    <div class="d-flex justify-content-between
+        align-items-center flex-wrap gap-3 mb-4">
+
+        <h3 class="money-section-title mb-0">
+            الحسابات المالية
+        </h3>
+
+        <div class="money-actions">
+
+            <a asp-action="Create"
+               asp-route-kind="Cash"
+               class="btn btn-success rounded-3 px-4">
+                + إضافة صندوق
+            </a>
+
+            <a asp-controller="OpeningBalances"
+               asp-action="Index"
+               class="btn btn-outline-success rounded-3 px-4">
+                💰 الأرصدة الافتتاحية
+            </a>
+
+
+            <a asp-action="Create"
+               asp-route-kind="Bank"
+               class="btn btn-outline-success rounded-3 px-4">
+                + إضافة حساب بنكي
+            </a>
+
+        </div>
+    </div>
+
+    <!-- قائمة الصناديق والبنوك -->
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info rounded-4 p-4">
+            لا توجد صناديق أو حسابات بنكية مضافة حالياً.
+            يمكنك إنشاء أول حساب من الأزرار أعلاه.
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            @foreach (var item in Model)
+            {
+                decimal currentBalance =
+                    balances.TryGetValue(
+                        item.AccountingAccountId,
+                        out var balance)
+                        ? balance
+                        : 0m;
+
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="money-card">
+
+
+                        <div class="d-flex justify-content-between
+                            align-items-start gap-2">
+
+                            <div class="money-icon">
+                                @(item.Kind == "Bank" ? "🏦" : "💵")
+                            </div>
+
+                            @if (item.IsActive)
+                            {
+                                <span class="badge bg-success">
+                                    فعّال
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">
+                                    غير فعّال
+                                </span>
+                            }
+
+                        </div>
+
+                        <div class="money-name">
+                            @item.Name
+                        </div>
+
+                        <div class="money-detail">
+                            النوع:
+                            <strong>
+                                @(item.Kind == "Bank"
+                                    ? "حساب بنكي"
+                                    : "صندوق نقدي")
+                            </strong>
+                        </div>
+
+                        <div class="money-detail">
+                            الحساب المحاسبي:
+                            <strong>
+                                @item.AccountingAccount.Code
+                                -
+                                @item.AccountingAccount.Name
+                            </strong>
+                        </div>
+
+                        @if (item.Kind == "Bank")
+                        {
+                            <div class="money-detail">
+                                البنك:
+                                <strong>
+                                    @(item.BankName ?? "غير محدد")
+                                </strong>
+                            </div>
+
+                            <div class="money-detail">
+                                رقم الحساب:
+                                <strong>
+                                    @(item.BankAccountNumber ?? "غير محدد")
+                                </strong>
+                            </div>
+                        }
+
+                        <div class="money-balance">
+
+                            <div class="balance-label">
+                                الرصيد الدفتري الحالي
+                            </div>
+
+                            <div class="balance-value
+                                @(currentBalance < 0 ? "negative" : "")">
+                                @currentBalance.ToString("N2") ₪
+                            </div>
+
+                            <div class="small text-muted mt-2">
+                                محسوب من القيود المُرحّلة
+                            </div>
+
+                        </div>
+
+                        <div class="mt-3">
+                            <a asp-controller="MoneyAccountStatements"
+                               asp-action="Details"
+                               asp-route-id="@item.Id"
+                               class="btn btn-outline-success w-100 rounded-3 fw-bold">
+
+                                📑 كشف حساب
+
+                            </a>
+                        </div>
+
+
+                    </div>
+
+                </div>
+
+            }
+
+        </div>
+    }
+
+    <!-- ملاحظة محاسبية -->
+    <div class="alert alert-light border rounded-4 mt-4 p-3">
+        <strong>ملاحظة:</strong>
+        الأرصدة المعروضة محسوبة من القيود اليومية
+        التي حالتها Posted فقط، وتشمل الرصيد
+        الافتتاحي إذا تم تسجيله بقيد محاسبي.
+        ولا تمثل بالضرورة الرصيد البنكي المتاح للسحب.
+    </div>
+
+</div>

@@ -1,0 +1,118 @@
+/* DAWAJEN Accessibility / Readability Fix - 2026-12
+   Load AFTER every theme/icons stylesheet. No JS, no accounting changes. */
+:root { color-scheme: light; --dj-readable-ink:#182f36; --dj-readable-muted:#52636b; --dj-readable-bg:#f6f0e8; --dj-readable-card:#fffbf6; --dj-readable-teal:#10564e; }
+body.dj-app.dj-cream-app { color-scheme:light; color:var(--dj-readable-ink)!important; }
+
+/* Ordinary text on the light app surface */
+body.dj-app.dj-cream-app :is(.dj-new-main,.dj-sectionbar,.dj-dash-panel,.dj-quick-panel,.dj-ops-panel,.card,.inv-edit .panel,.dj-home .dj-card) { color:var(--dj-readable-ink)!important; }
+body.dj-app.dj-cream-app :is(.dj-new-main,.dj-sectionbar,.dj-ops-panel,.card,.inv-edit .panel) :is(h1,h2,h3,h4,h5,h6) {color:#17383e!important;}
+body.dj-app.dj-cream-app :is(.dj-new-main,.dj-ops-panel,.card,.inv-edit .panel) :is(p,small,.text-muted,.form-text,.dj-ops-note) {color:var(--dj-readable-muted)!important;}
+body.dj-app.dj-cream-app .dj-ops-notice :is(h3,p) {color:#203840!important;}
+body.dj-app.dj-cream-app .dj-ops-finance-grid>div {background:#f0f4ef!important;border:1px solid #d9e5df!important;}
+body.dj-app.dj-cream-app .dj-ops-finance-grid span {color:#415c61!important;}
+body.dj-app.dj-cream-app .dj-ops-finance-grid strong:not(.bad):not(.ok) {color:#173940!important;}
+body.dj-app.dj-cream-app .dj-ops-finance-grid strong.bad {color:#a32933!important;}
+body.dj-app.dj-cream-app .dj-ops-finance-grid strong.ok {color:#146842!important;}
+
+/* All normal tables: Bootstrap and plain html tables, including custom index tables */
+body.dj-app.dj-cream-app .dj-new-main :is(table,.table) { color:#1a3138!important; background:#fffbf6!important; --bs-table-bg:#fffbf6;--bs-table-color:#1a3138;--bs-table-striped-color:#20373e;--bs-table-hover-color:#152f35;--bs-table-border-color:#d6d3ca; }
+body.dj-app.dj-cream-app .dj-new-main :is(table,.table) :is(thead,thead tr,thead th) {background:#ebe7dd!important;color:#203b43!important;}
+body.dj-app.dj-cream-app .dj-new-main :is(table,.table) :is(tbody tr,tbody td,tbody th) {color:#1c353a!important;}
+body.dj-app.dj-cream-app .dj-new-main :is(table,.table) tbody tr:nth-child(even) {background:#f9f4ec!important;}
+body.dj-app.dj-cream-app .dj-new-main :is(table,.table) tbody tr:hover {background:#f1eee5!important;}
+body.dj-app.dj-cream-app .dj-new-main :is(table,.table) :is(td,th) a:not(.btn) {color:#145b60!important;text-decoration:underline;text-underline-offset:2px;}
+body.dj-app.dj-cream-app .dj-new-main :is(table,.table) :is(td,th) .badge {color:inherit;}
+
+/* Filled actions must use light text, even when another theme sets all links to teal. */
+body.dj-app.dj-cream-app .dj-new-main :is(a,button,input[type=submit]).btn-success,
+body.dj-app.dj-cream-app .dj-new-main :is(a,button,input[type=submit]).btn-primary,
+body.dj-app.dj-cream-app .dj-new-main :is(a,button).dj-btn:not(.outline),
+body.dj-app.dj-cream-app .dj-new-main :is(a,button).dj-ops-go,
+body.dj-app.dj-cream-app .dj-new-main .dj-ops-links a,
+body.dj-app.dj-cream-app .dj-new-main .dj-tools-links a,
+body.dj-app.dj-cream-app .dj-new-main :is(a,button).dj-command-highlight:not(.outline) {
+  background:#10564e!important;border-color:#10564e!important;color:#ffffff!important;
+  -webkit-text-fill-color:#ffffff!important;text-shadow:none!important;opacity:1;
+}
+body.dj-app.dj-cream-app .dj-new-main :is(a,button,input[type=submit]).btn-success:hover,
+body.dj-app.dj-cream-app .dj-new-main :is(a,button,input[type=submit]).btn-primary:hover,
+body.dj-app.dj-cream-app .dj-new-main :is(a,button).dj-btn:not(.outline):hover,
+body.dj-app.dj-cream-app .dj-new-main :is(a,button).dj-ops-go:hover,
+body.dj-app.dj-cream-app .dj-new-main .dj-ops-links a:hover,
+body.dj-app.dj-cream-app .dj-new-main .dj-tools-links a:hover {background:#093c39!important;border-color:#093c39!important;color:#fff!important;-webkit-text-fill-color:#fff!important;}
+body.dj-app.dj-cream-app .dj-new-main :is(a,button).btn-danger {background:#ad343e!important;border-color:#ad343e!important;color:#fff!important;-webkit-text-fill-color:#fff!important;}
+body.dj-app.dj-cream-app .dj-new-main :is(a,button).btn-outline-success,
+body.dj-app.dj-cream-app .dj-new-main :is(a,button).btn-outline-primary,
+body.dj-app.dj-cream-app .dj-new-main :is(a,button).dj-btn.outline {background:#fffbf6!important;color:#155b54!important;-webkit-text-fill-color:#155b54!important;border-color:#a4c4ba!important;}
+body.dj-app.dj-cream-app .dj-new-main :is(a,button).btn-outline-success:hover,
+body.dj-app.dj-cream-app .dj-new-main :is(a,button).btn-outline-primary:hover {background:#e6f0e9!important;color:#104c45!important;-webkit-text-fill-color:#104c45!important;}
+body.dj-app.dj-cream-app .dj-new-main button:disabled,
+body.dj-app.dj-cream-app .dj-new-main .btn:disabled {opacity:.62!important;cursor:not-allowed;}
+
+/* Operations filters: active pills readable */
+body.dj-app.dj-cream-app .dj-ops-filters button {color:#154b49!important;background:#fffbf6!important;border-color:#bad0c4!important;}
+body.dj-app.dj-cream-app .dj-ops-filters button.active {color:#fff!important;background:#10564e!important;border-color:#10564e!important;}
+
+/* Dark banners retain genuinely light typography (previous blanket h1/p rules broke this). */
+body.dj-app.dj-cream-app :is(.dj-welcome-banner,.dj-home .dj-hero,.dj-portal-hero,.dj-ops-hero,.inv-edit .hero,.dj-new-main .text-white[style*="background"],.dj-new-main .text-white[style*="gradient"]) {color:#f7f7f3!important;}
+body.dj-app.dj-cream-app :is(.dj-welcome-banner,.dj-home .dj-hero,.dj-portal-hero,.dj-ops-hero,.inv-edit .hero,.dj-new-main .text-white[style*="background"],.dj-new-main .text-white[style*="gradient"]) :is(h1,h2,h3,h4,h5,h6,strong,small,span,p,label) {color:#f8f6ee!important;-webkit-text-fill-color:#f8f6ee!important;}
+body.dj-app.dj-cream-app :is(.dj-welcome-banner,.dj-home .dj-hero,.dj-portal-hero,.dj-ops-hero,.inv-edit .hero) a.btn-light {color:#193a3c!important;-webkit-text-fill-color:#193a3c!important;}
+body.dj-app.dj-cream-app .dj-new-main .dj-hero-status {color:#fff!important;}
+
+/* Form elements: readable text, dropdown options, inline validation. */
+body.dj-app.dj-cream-app .dj-new-main :is(input,select,textarea,.form-control,.form-select) {color:#19353c!important;background-color:#fffefa!important;}
+body.dj-app.dj-cream-app .dj-new-main :is(select option,select optgroup) {color:#19353c!important;background:#fffefa!important;}
+body.dj-app.dj-cream-app .dj-new-main :is(label,.form-label) {color:#24434a!important;}
+body.dj-app.dj-cream-app .dj-new-main :is(.text-danger,.invalid-feedback,.field-validation-error) {color:#a52230!important;}
+body.dj-app.dj-cream-app .dj-new-main :is(.text-success,.text-primary) {color:#116552!important;}
+body.dj-app.dj-cream-app .dj-new-main :is(.alert-info,.alert-warning,.alert-danger,.alert-success) {color:#22383e!important;}
+body.dj-app.dj-cream-app .dj-new-main :is(.alert-info,.alert-warning,.alert-danger,.alert-success) :is(p,strong,span) {color:inherit!important;}
+
+/* Readable focus indicator and small screens */
+body.dj-app.dj-cream-app :is(a,button,input,select,textarea):focus-visible {outline:3px solid #bd9044!important;outline-offset:2px;}
+@media(max-width:640px){body.dj-app.dj-cream-app .dj-new-main :is(table,.table){font-size:.88rem;}body.dj-app.dj-cream-app .dj-ops-links{gap:7px}}
+@media print {body.dj-app.dj-cream-app .dj-new-main :is(table,.table) :is(td,th){color:#111!important;}body.dj-app.dj-cream-app .dj-new-main :is(.dj-ops-links,.dj-tools-links){display:none!important;}}
+
+/* إصلاح وضوح الجداول عند مرور الماوس */
+.table tbody tr:hover,
+table tbody tr:hover {
+	--bs-table-hover-bg: #E8EDF0;
+	--bs-table-hover-color: #172B3D;
+	background-color: #E8EDF0 !important;
+}
+
+	.table tbody tr:hover > td,
+	table tbody tr:hover > td {
+		background-color: #E8EDF0 !important;
+		color: #172B3D !important;
+		box-shadow: none !important;
+	}
+
+	table tbody tr:hover td a:not(.btn),
+	table tbody tr:hover td strong,
+	table tbody tr:hover td .text-muted {
+		color: #172B3D !important;
+	}
+
+	/* الحفاظ على وضوح نص الأزرار */
+	table tbody tr:hover .btn-success,
+	table tbody tr:hover .btn-primary {
+		color: #FFFFFF !important;
+	}
+
+/* إصلاح مربعات الاختيار */
+input[type="checkbox"] {
+	appearance: auto !important;
+	-webkit-appearance: checkbox !important;
+	width: 18px !important;
+	height: 18px !important;
+	accent-color: #176747 !important;
+	opacity: 1 !important;
+	visibility: visible !important;
+	pointer-events: auto !important;
+	cursor: pointer !important;
+}
+
+	input[type="checkbox"]:checked {
+		accent-color: #176747 !important;
+	}

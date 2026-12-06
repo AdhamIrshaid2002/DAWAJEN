@@ -1,0 +1,153 @@
+﻿@model Dawajen.ViewModels.MoneyTransferCreateViewModel
+
+@{
+    ViewData["Title"] = "تحويل مالي جديد";
+}
+
+<div class="container py-4" dir="rtl">
+
+    <div class="card shadow-sm border-0 rounded-4">
+
+        <div class="card-header bg-success text-white p-4">
+            <h3 class="mb-1 fw-bold">
+                💸 تحويل مالي جديد
+            </h3>
+            <p class="mb-0">
+                نقل مبلغ بين صندوق أو حساب بنكي وآخر
+            </p>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form asp-action="Create"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input asp-for="IdempotencyKey"
+                       type="hidden" />
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label asp-for="TransferDate"
+                               class="form-label fw-bold">
+                            تاريخ التحويل
+                        </label>
+
+                        <input asp-for="TransferDate"
+                               type="date"
+                               class="form-control" />
+
+                        <span asp-validation-for="TransferDate"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Amount"
+                               class="form-label fw-bold">
+                            مبلغ التحويل
+                        </label>
+
+                        <input asp-for="Amount"
+                               type="number"
+                               step="0.01"
+                               min="0.01"
+                               class="form-control"
+                               placeholder="0.00" />
+
+                        <span asp-validation-for="Amount"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">
+                            التحويل من
+                        </label>
+
+                        <select asp-for="FromMoneyAccountId"
+                                asp-items="Model.MoneyAccounts"
+                                class="form-select">
+                            <option value="">
+                                اختر الحساب المحوّل منه
+                            </option>
+                        </select>
+
+                        <span asp-validation-for="FromMoneyAccountId"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">
+                            التحويل إلى
+                        </label>
+
+                        <select asp-for="ToMoneyAccountId"
+                                asp-items="Model.MoneyAccounts"
+                                class="form-select">
+                            <option value="">
+                                اختر الحساب المحوّل إليه
+                            </option>
+                        </select>
+
+                        <span asp-validation-for="ToMoneyAccountId"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Description"
+                               class="form-label fw-bold">
+                            بيان التحويل
+                        </label>
+
+                        <textarea asp-for="Description"
+                                  rows="3"
+                                  class="form-control"
+                                  placeholder="مثال: إيداع نقدية من الصندوق في البنك"></textarea>
+
+                        <span asp-validation-for="Description"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="ReferenceNumber"
+                               class="form-label fw-bold">
+                            رقم المرجع (اختياري)
+                        </label>
+
+                        <input asp-for="ReferenceNumber"
+                               class="form-control"
+                               placeholder="رقم إيصال الإيداع أو الحوالة" />
+                    </div>
+
+                </div>
+
+                <div class="alert alert-info mt-4">
+                    سيُنشئ النظام قيداً محاسبياً متوازناً
+                    عند حفظ التحويل.
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit"
+                            class="btn btn-success px-4">
+                        حفظ التحويل
+                    </button>
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary px-4">
+                        إلغاء
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

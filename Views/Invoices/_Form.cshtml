@@ -1,0 +1,286 @@
+@model Dawajen.ViewModels.InvoiceFormViewModel
+@{
+    bool editing = Model.Id.HasValue;
+    string kind = Model.Type == "Sale" ? "مبيعات" : "مشتريات";
+    bool sale = Model.Type == "Sale";
+    var presets = sale
+        ? new (string Name, string Unit)[] {
+            ("أجور نقل على العميل", "خدمة"), ("خدمات تحميل", "خدمة"), ("خدمات أخرى", "خدمة") }
+        : new (string Name, string Unit)[] {
+            ("فاتورة كهرباء", "فاتورة"), ("فاتورة مياه", "فاتورة"),
+            ("أجور عمال", "خدمة"), ("أجور نقل", "خدمة"),
+            ("صيانة معدات", "خدمة"), ("خدمة بيطرية", "خدمة"),
+            ("إيجار", "شهر"), ("اتصالات وإنترنت", "شهر"),
+            ("وقود", "لتر"), ("مصروفات أخرى", "خدمة") };
+
+}
+<style>
+    .inv-edit{direction:rtl;color:#17392b}.inv-edit .panel{border:1px solid #e1ede5;border-radius:18px;background:#fff;padding:24px;box-shadow:0 6px 24px #153d2610;margin-bottom:18px}
+    .inv-edit .hero{background:linear-gradient(120deg,#103c2d,#197647);border-radius:20px;color:white;padding:26px;margin-bottom:22px}
+    .inv-edit label{font-weight:650;color:#2b5741;margin-bottom:6px}.inv-edit .form-control,.inv-edit .form-select{border-radius:10px;min-height:42px}
+    .inv-edit .helper{font-size:.82rem;color:#697f71;margin-top:6px}
+    .inv-edit .catalog-note{border-radius:13px;background:#f0f9f2;border:1px solid #bcdcc7;padding:13px 16px;color:#195c39;margin-bottom:16px}
+    .inv-edit .kind-pill{font-size:.75rem;border-radius:8px;background:#e5f4ea;color:#165d35;padding:5px 9px;font-weight:700}
+    .inv-edit .line-row,.inv-edit .cheque-row{border:1px solid #dcece2;padding:15px;border-radius:12px;margin-bottom:12px;background:#fafdfa}
+</style>
+<div class="container py-4 inv-edit">
+    <div class="hero"><h2 class="h4 fw-bold">@(editing ? "تعديل" : "إنشاء") مسودة فاتورة @kind</h2><p class="mb-0">احفظ المسودة ثم اعتمدها من التفاصيل؛ النقد والبنك يُرحَّلان بسندات رسمية، والشيكات تبقى معلقة حتى التسوية.</p></div>
+    <form id="invoiceForm" asp-controller="Invoices" asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id"/><input type="hidden" asp-for="Type"/>
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+        <div class="panel">
+            <h5 class="fw-bold text-success mb-3">بيانات الفاتورة</h5>
+            <div class="row g-3">
+                <div class="col-md-4"><label asp-for="InvoiceDate">تاريخ الفاتورة</label><input asp-for="InvoiceDate" type="date" class="form-control"/></div>
+                <div class="col-md-4"><label asp-for="PartyId">@(Model.Type == "Sale" ? "العميل" : "المورد")</label><select asp-for="PartyId" asp-items="Model.Parties" class="form-select"><option value="0">اختر الجهة</option></select></div>
+                <div class="col-md-4"><label asp-for="ProductionCycleId">دورة التربية (اختياري)</label><select asp-for="ProductionCycleId" asp-items="Model.Cycles" class="form-select"><option value="">بدون دورة</option></select></div>
+                <div class="col-12"><label asp-for="Notes">ملاحظات</label><textarea asp-for="Notes" rows="2" class="form-control"></textarea></div>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3"><h5 class="fw-bold text-success mb-0">بنود الفاتورة</h5><button type="button" id="addLine" class="btn btn-outline-success btn-sm">+ إضافة بند</button></div>
+            <div class="catalog-note">
+                @if(sale) { <span>لبيع طيور دورة التربية اختر «دجاج حي من دورة التربية». أما البضائع المخزنية الأخرى فاختر «منتج مخزني»؛ لا تخلط الطريقتين لنفس الدجاج.</span> }
+                else { <span>اختر «مشتريات مخزنية» للعلف والأدوية، أو «خدمة / مصروف» للكهرباء والمياه والأجور.</span> }
+                <a asp-controller="FarmOperations" asp-action="Item" class="ms-2 fw-bold">+ تعريف صنف مخزني جديد</a>
+            </div>
+            @if (!Model.StockItems.Any())
+            {
+                <div class="alert alert-warning">لا توجد أصناف مخزنية فعالة لهذا البركس. أضف الأصناف من إدارة المخزون أولاً؛ ويمكنك تسجيل الخدمات والمصروفات الآن.</div>
+            }
+            <div id="linesContainer">
+                @for(int i = 0; i < Model.Lines.Count; i++)
+                {
+                    <div class="line-row" data-list="Lines">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-4">
+                                <label>نوع البند</label>
+                                <select class="form-select line-kind">
+                                    <option value="stock" selected="@(Model.Lines[i].FarmStockItemId.HasValue)">@(sale ? "منتج مخزني للبيع" : "مشتريات مخزنية")</option>
+                                    @if (sale) { <option value="birds" selected="@(Model.Lines[i].IsLiveBirdSale)">دجاج حي من دورة التربية (طير)</option> }
+                                    <option value="service">@(sale ? "خدمة بيع" : "خدمة / مصروف")</option>
+                                    <option value="custom" selected="@(!Model.Lines[i].FarmStockItemId.HasValue && !Model.Lines[i].IsLiveBirdSale)">بند حر غير مخزني</option>
+                                </select>
+                            </div>
+                            <div class="col-md-8 stock-box">
+                                <label>اختر الصنف من مخزون البركس</label>
+                                <select name="Lines[@i].FarmStockItemId" class="form-select stock-selector">
+                                    <option value="">اختر الصنف...</option>
+                                    @foreach (var stock in Model.StockItems)
+                                    {
+                                        <option value="@stock.Value" selected="@(Model.Lines[i].FarmStockItemId?.ToString() == stock.Value)">@stock.Text</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-8 preset-box d-none">
+                                <label>اختر الخدمة / المصروف</label>
+                                <select class="form-select preset-selector">
+                                    <option value="">اختر من القائمة...</option>
+                                    @foreach (var preset in presets)
+                                    {
+                                        <option value="@preset.Name" data-unit="@preset.Unit">@preset.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <input type="checkbox" class="d-none bird-marker" name="Lines[@i].IsLiveBirdSale" value="true" checked="@(Model.Lines[i].IsLiveBirdSale)" />
+                            <div class="col-12 helper line-hint"></div>
+                            <div class="col-md-4"><label>البيان</label><input name="Lines[@i].Description" value="@Model.Lines[i].Description" maxlength="200" class="form-control" required/></div>
+                            <div class="col-md-2"><label>الوحدة</label><input name="Lines[@i].Unit" value="@Model.Lines[i].Unit" maxlength="25" class="form-control" required/></div>
+                            <div class="col-md-2"><label>الكمية</label><input name="Lines[@i].Quantity" value="@Model.Lines[i].Quantity.ToString(System.Globalization.CultureInfo.InvariantCulture)" type="number" min="0.001" step="0.001" class="form-control line-qty" required/></div>
+                            <div class="col-md-2"><label>السعر ₪</label><input name="Lines[@i].UnitPrice" value="@Model.Lines[i].UnitPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)" type="number" min="0" step="0.01" class="form-control line-price" required/></div>
+                            <div class="col-md-2"><button class="btn btn-outline-danger w-100 remove-row" type="button">حذف البند</button></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="panel">
+            <h5 class="fw-bold text-success mb-3">توزيع الدفع المخطط</h5>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6"><label asp-for="CashPlanned">نقدي ₪</label><input asp-for="CashPlanned" type="number" min="0" step="0.01" class="form-control planned-amount"/></div>
+                <div class="col-md-6"><label asp-for="BankPlanned">تحويل بنكي ₪</label><input asp-for="BankPlanned" type="number" min="0" step="0.01" class="form-control planned-amount"/></div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6"><label asp-for="CashMoneyAccountId">الصندوق الذي سيتم القبض/الصرف منه</label>
+                  <select asp-for="CashMoneyAccountId" asp-items="Model.CashAccounts" class="form-select"><option value="">اختر الصندوق عند وجود دفعة نقدية</option></select></div>
+                <div class="col-md-6"><label asp-for="BankMoneyAccountId">الحساب البنكي الذي سيتم القبض/الصرف منه</label>
+                  <select asp-for="BankMoneyAccountId" asp-items="Model.BankAccounts" class="form-select"><option value="">اختر الحساب عند وجود دفعة بنكية</option></select></div>
+            </div>
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3"><h6 class="fw-bold mb-0">شيكات متعددة</h6><button type="button" id="addCheque" class="btn btn-outline-success btn-sm">+ إضافة شيك</button></div>
+            <div id="chequesContainer">
+                @for (int i = 0; i < Model.Cheques.Count; i++)
+                {
+                    <div class="cheque-row" data-list="Cheques">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-3"><label>رقم الشيك</label><input name="Cheques[@i].ChequeNumber" value="@Model.Cheques[i].ChequeNumber" maxlength="50" class="form-control" required/></div>
+                            <div class="col-md-3"><label>البنك المُصدر</label><input name="Cheques[@i].BankName" value="@Model.Cheques[i].BankName" maxlength="120" class="form-control" required/></div>
+                            <div class="col-md-2"><label>الإصدار</label><input name="Cheques[@i].IssueDate" value="@Model.Cheques[i].IssueDate.ToString("yyyy-MM-dd")" type="date" class="form-control" required/></div>
+                            <div class="col-md-2"><label>الاستحقاق</label><input name="Cheques[@i].DueDate" value="@Model.Cheques[i].DueDate.ToString("yyyy-MM-dd")" type="date" class="form-control" required/></div>
+                            <div class="col-md-2"><label>المبلغ ₪</label><input name="Cheques[@i].Amount" value="@Model.Cheques[i].Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)" type="number" min="0.01" step="0.01" class="form-control cheque-amount" required/></div>
+                            <div class="col-12 text-end"><button type="button" class="btn btn-outline-danger btn-sm remove-row">حذف الشيك</button></div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="row g-2 mt-3">
+                <div class="col-md-3"><div class="p-3 bg-light rounded-3">إجمالي الفاتورة: <strong id="invoiceTotal">0.00</strong> ₪</div></div>
+                <div class="col-md-3"><div class="p-3 bg-light rounded-3">مجموع الشيكات: <strong id="chequeTotal">0.00</strong> ₪</div></div>
+                <div class="col-md-3"><div class="p-3 bg-light rounded-3">المتبقي آجل: <strong id="creditTotal">0.00</strong> ₪</div></div>
+            </div>
+            <p id="paymentWarning" class="text-danger mt-2 d-none">الدفعات المخططة تتجاوز قيمة الفاتورة.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap"><button type="submit" class="btn btn-success px-4">حفظ المسودة</button><a asp-action="Index" class="btn btn-outline-secondary">إلغاء</a></div>
+    </form>
+</div>
+<template id="lineTemplate">
+    <div class="line-row" data-list="Lines"><div class="row g-2 align-items-end">
+        <div class="col-md-4"><label>نوع البند</label>
+          <select class="form-select line-kind">
+            <option value="stock">@(sale ? "منتج مخزني للبيع" : "مشتريات مخزنية")</option>
+            @if (sale) { <option value="birds">دجاج حي من دورة التربية (طير)</option> }
+            <option value="service">@(sale ? "خدمة بيع" : "خدمة / مصروف")</option>
+            <option value="custom" selected>بند حر غير مخزني</option>
+          </select>
+        </div>
+        <div class="col-md-8 stock-box"><label>اختر الصنف من مخزون البركس</label>
+          <select name="Lines[__i__].FarmStockItemId" class="form-select stock-selector">
+            <option value="">اختر الصنف...</option>
+            @foreach (var stock in Model.StockItems) { <option value="@stock.Value">@stock.Text</option> }
+          </select>
+        </div>
+        <div class="col-md-8 preset-box d-none"><label>نوع الخدمة أو المصروف</label>
+          <select class="form-select preset-selector"><option value="">اختر من القائمة...</option>
+            @foreach (var preset in presets) { <option value="@preset.Name" data-unit="@preset.Unit">@preset.Name</option> }
+          </select>
+        </div>
+        <input type="checkbox" class="d-none bird-marker" name="Lines[__i__].IsLiveBirdSale" value="true" />
+        <div class="col-12 helper line-hint"></div>
+        <div class="col-md-4"><label>البيان</label><input name="Lines[__i__].Description" maxlength="200" class="form-control" required/></div>
+        <div class="col-md-2"><label>الوحدة</label><input name="Lines[__i__].Unit" value="وحدة" maxlength="25" class="form-control" required/></div>
+        <div class="col-md-2"><label>الكمية</label><input name="Lines[__i__].Quantity" type="number" value="1" min="0.001" step="0.001" class="form-control line-qty" required/></div>
+        <div class="col-md-2"><label>السعر ₪</label><input name="Lines[__i__].UnitPrice" type="number" value="0" min="0" step="0.01" class="form-control line-price" required/></div>
+        <div class="col-md-2"><button type="button" class="btn btn-outline-danger w-100 remove-row">حذف البند</button></div>
+    </div></div>
+</template>
+<template id="chequeTemplate">
+    <div class="cheque-row" data-list="Cheques"><div class="row g-2 align-items-end">
+        <div class="col-md-3"><label>رقم الشيك</label><input name="Cheques[__i__].ChequeNumber" maxlength="50" class="form-control" required/></div>
+        <div class="col-md-3"><label>البنك</label><input name="Cheques[__i__].BankName" maxlength="120" class="form-control" required/></div>
+        <div class="col-md-2"><label>الإصدار</label><input name="Cheques[__i__].IssueDate" type="date" required class="form-control"/></div>
+        <div class="col-md-2"><label>الاستحقاق</label><input name="Cheques[__i__].DueDate" type="date" required class="form-control"/></div>
+        <div class="col-md-2"><label>المبلغ ₪</label><input name="Cheques[__i__].Amount" type="number" min="0.01" step="0.01" required class="form-control cheque-amount"/></div>
+        <div class="col-12 text-end"><button type="button" class="btn btn-outline-danger btn-sm remove-row">حذف الشيك</button></div>
+    </div></div>
+</template>
+<script>
+(() => {
+ const form = document.getElementById('invoiceForm');
+ if (!form) return;
+ const lines = document.getElementById('linesContainer');
+ const cheques = document.getElementById('chequesContainer');
+ const val = el => Number(el?.value || 0) || 0;
+ const money = n => n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+ function reindex(container, prop) {
+   [...container.children].forEach((row,i) => row.querySelectorAll('[name]').forEach(el =>
+     el.name = el.name.replace(new RegExp('^'+prop+'\\[\\d+\\]'), prop+'['+i+']')));
+ }
+ function parseStockLabel(label) {
+   // Expected: CODE — NAME (UNIT), but allow text without a code.
+   const split = label.indexOf(' — ');
+   const text = split >= 0 ? label.slice(split+3) : label;
+   const match = text.match(/^(.*)\s+\(([^()]*)\)\s*$/);
+   return match ? {name:match[1].trim(),unit:match[2].trim()} : {name:text.trim(),unit:'وحدة'};
+ }
+ function syncLine(row, fill=false) {
+   const kind = row.querySelector('.line-kind').value;
+   const stockBox = row.querySelector('.stock-box');
+   const presetBox = row.querySelector('.preset-box');
+   const stock = row.querySelector('.stock-selector');
+   const preset = row.querySelector('.preset-selector');
+   const desc = row.querySelector('input[name$=".Description"]');
+   const unit = row.querySelector('input[name$=".Unit"]');
+   const hint = row.querySelector('.line-hint');
+   stockBox.classList.toggle('d-none',kind!=='stock');
+   presetBox.classList.toggle('d-none',kind!=='service');
+   stock.disabled = kind!=='stock';
+   preset.disabled = kind!=='service';
+   stock.required = kind==='stock';
+   preset.required = kind==='service';
+   if (kind!=='stock') stock.value=''; // no unintended inventory movement
+   if (kind==='stock') {
+     hint.textContent='يتم ربط هذا البند بمخزون البركس عند اعتماد الفاتورة.';
+     if (fill && stock.value) {
+       const data = parseStockLabel(stock.selectedOptions[0].textContent.trim());
+       desc.value=data.name; unit.value=data.unit;
+     }
+   } else if (kind==='service') {
+     hint.textContent='خدمة أو مصروف غير مخزني؛ لا يضيف أو يخصم أي كمية من المخزون.';
+     if (fill && preset.value) { desc.value=preset.value; unit.value=preset.selectedOptions[0].dataset.unit||'خدمة'; }
+   } else {
+     hint.textContent='بند غير مخزني؛ أدخل البيان والوحدة يدوياً.';
+   }
+ }
+ function update() {
+   let total=0, check=0;
+   lines.querySelectorAll('.line-row').forEach(r => total+=val(r.querySelector('.line-qty'))*val(r.querySelector('.line-price')));
+   cheques.querySelectorAll('.cheque-amount').forEach(i => check+=val(i));
+   const credit=total-check-val(document.getElementById('CashPlanned'))-val(document.getElementById('BankPlanned'));
+   document.getElementById('invoiceTotal').textContent=money(total);
+   document.getElementById('chequeTotal').textContent=money(check);
+   document.getElementById('creditTotal').textContent=money(credit);
+   document.getElementById('paymentWarning').classList.toggle('d-none',credit>=-0.001);
+ }
+ function add(container, templateId, prop, max) {
+   if(container.children.length>=max) {alert('وصلت للحد الأقصى');return;}
+   container.insertAdjacentHTML('beforeend',document.getElementById(templateId).innerHTML.replaceAll('__i__',container.children.length));
+   reindex(container,prop);
+   if(prop==='Lines') syncLine(container.lastElementChild);
+   update();
+ }
+ lines.querySelectorAll('.line-row').forEach(row=> {
+   const stock=row.querySelector('.stock-selector');
+   row.querySelector('.line-kind').value=stock.value?'stock':'custom';
+   syncLine(row);
+ });
+ form.addEventListener('change',e=>{
+   const row=e.target.closest('.line-row');
+   if (!row) return;
+   if (e.target.matches('.line-kind')) {
+     syncLine(row,true);
+   } else if(e.target.matches('.stock-selector,.preset-selector')) {
+     syncLine(row,true);
+   }
+   update();
+ });
+ document.getElementById('addLine').addEventListener('click',()=>add(lines,'lineTemplate','Lines',30));
+ document.getElementById('addCheque').addEventListener('click',()=>add(cheques,'chequeTemplate','Cheques',20));
+ form.addEventListener('click',e=> {
+   if (!e.target.matches('.remove-row')) return;
+   const row=e.target.closest('[data-list]'); if (!row) return;
+   const prop=row.dataset.list, container=prop==='Lines'?lines:cheques;
+   if(prop==='Lines' && lines.children.length===1) {alert('يجب إبقاء بند واحد على الأقل');return;}
+   row.remove();reindex(container,prop);update();
+ });
+ form.addEventListener('input',update);
+ form.addEventListener('submit',e=>{
+   reindex(lines,'Lines');reindex(cheques,'Cheques');
+   const credit=Number(document.getElementById('creditTotal').textContent.replaceAll(',',''));
+   if (credit < -0.001) {e.preventDefault();alert('مجموع طرق السداد أكبر من إجمالي الفاتورة');return;}
+    const birdRows=[...lines.querySelectorAll('.line-row')].filter(r=>r.querySelector('.line-kind').value==='birds');
+    if(birdRows.length) {
+      const cycle=document.getElementById('ProductionCycleId')?.value;
+      if(!cycle || birdRows.some(r=>!Number.isInteger(val(r.querySelector('.line-qty'))) || val(r.querySelector('.line-qty'))<=0)) {
+        e.preventDefault();alert('بيع الدجاج يتطلب اختيار دورة تربية وإدخال عدد طيور صحيح لكل بند.');return;
+      }
+    }
+    // Single GL posting account is selected on invoice details; avoid allocating
+   // stock purchase and service expenses to one general-ledger account.
+   const kinds=[...lines.querySelectorAll('.line-kind')].map(x=>x.value);
+   if (form.querySelector('input[name="Type"]').value==='Purchase' && kinds.includes('stock') && kinds.some(x=>x!=='stock')) {
+     e.preventDefault();alert('للدقة المحاسبية: سجّل المشتريات المخزنية والخدمات/المصروفات في فواتير منفصلة؛ لأن الترحيل الحالي يختار حساباً محاسبياً واحداً للفاتورة.');return;
+   }
+ });
+ update();
+})();
+</script>

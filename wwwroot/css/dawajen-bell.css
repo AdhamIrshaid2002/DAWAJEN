@@ -1,0 +1,9 @@
+/* DAWAJEN bell icon refinement */
+.dj-bell-icon { display:block; width:20px; height:20px; flex:none; }
+.dj-header-notices .dj-bell-icon { color:#ad782c; transition: transform .2s ease; }
+.dj-header-notices:hover .dj-bell-icon { transform:rotate(-10deg); }
+.dj-side-symbol .dj-bell-icon { color:inherit; }
+@media (prefers-reduced-motion: reduce) {
+ .dj-header-notices .dj-bell-icon { transition:none; }
+ .dj-header-notices:hover .dj-bell-icon { transform:none; }
+}

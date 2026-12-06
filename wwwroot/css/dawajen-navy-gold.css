@@ -1,0 +1,138 @@
+/* DAWAJEN — NAVY / SILVER / GOLD — unified corporate visual layer.
+   Load LAST, after site.css / dawajen-modern.css / dawajen-operations.css.
+   CSS-only re-skin: no ledger, form names, routes, or database changes. */
+:root {
+  color-scheme: dark;
+  --gold:#D8B36A; --gold-strong:#F2D69B; --gold-deep:#A88441;
+  --navy:#081220; --navy-2:#0D1A2D; --panel:#13243B; --panel-2:#1A2D47;
+  --silver:#E9EDF5; --muted:#A9B8CD; --edge:#334662;
+  --dj-ink:#EBEFF8; --dj-muted:#A9B8CD; --dj-primary:#C49C57;
+  --dj-primary-2:#F2D69B; --dj-line:#354763;
+  --dj-shadow:0 16px 36px rgba(0,0,0,.2);
+  --bs-body-bg:#081220; --bs-body-color:#E9EDF5;
+  --bs-border-color:#354763; --bs-heading-color:#F4F6FB;
+}
+html{scroll-behavior:smooth}
+body.dj-app{background:radial-gradient(ellipse 920px 520px at 90% -10%,#213958 0%,transparent 65%),linear-gradient(155deg,#0B1525,#08111F 65%,#0D192A);color:var(--silver)!important;font-family:'Segoe UI',Tahoma,Arial,sans-serif;min-height:100vh}
+.dj-app *, .dj-app *::before,.dj-app *::after {box-sizing:border-box}
+.dj-app a{color:var(--gold-strong)}
+.dj-app a:hover{color:#FFDE9F}
+.dj-app .text-muted,.dj-app small.text-muted{color:var(--muted)!important}
+.dj-app .text-success,.dj-app .text-primary{color:var(--gold-strong)!important}
+.dj-app .text-dark,.dj-app .text-body{color:var(--silver)!important}
+.dj-app .bg-white,.dj-app .bg-light{background:var(--panel)!important;color:var(--silver)!important}
+.dj-app .bg-success{background:#A98546!important}
+.dj-app .border-success{border-color:var(--gold-deep)!important}
+.dj-app .border,.dj-app .border-bottom,.dj-app .border-top{border-color:var(--edge)!important}
+/* Global navigation shell */
+.dj-app .dj-topbar{background:linear-gradient(100deg,#07111F,#101D30)!important;border-bottom:1px solid #4A4651!important;box-shadow:0 10px 32px #0005}
+.dj-app .dj-brand{color:var(--silver)!important}
+.dj-app .dj-brand-mark{background:linear-gradient(135deg,#F4E4BE,#C69A4F 55%,#83612D)!important;color:#071321!important;box-shadow:0 0 0 1px #FFE8AC66,0 10px 20px #0005}
+.dj-app .dj-brand strong{color:#F4F6FB!important;letter-spacing:2px}
+.dj-app .dj-brand small{color:var(--muted)!important}
+.dj-app .dj-global-nav{background:#0D1B30!important;border-bottom:1px solid #31415A!important}
+.dj-app .dj-global-inner a{color:#CBD5E4!important;border:1px solid transparent}
+.dj-app .dj-global-inner a:hover,.dj-app .dj-global-inner a.active{background:linear-gradient(135deg,#44391F,#2C2B2D)!important;color:#FFE4A7!important;border-color:#7D673C!important}
+.dj-app .dj-top-home,.dj-app .dj-nav-toggle{background:#172740!important;border-color:#3B4D64!important;color:#F0D49C!important}
+.dj-app .dj-top-home:hover,.dj-app .dj-nav-toggle:hover{background:#263A51!important;color:#FFF1C8!important}
+.dj-app .dj-main{color:var(--silver)}
+.dj-app .dj-sectionbar{background:linear-gradient(120deg,#14243A,#101B30)!important;border-color:var(--edge)!important;box-shadow:var(--dj-shadow)}
+.dj-app .dj-section-name{color:var(--gold-strong)!important}
+.dj-app .dj-section-actions a{background:#182B43!important;color:#ECD8AD!important;border-color:#52516A!important}
+.dj-app .dj-section-actions a:hover{background:#4A3C25!important;color:white!important}
+.dj-app .dj-site-footer{color:var(--muted)!important;border-top:1px solid #334661!important}
+/* Panels, cards, hover / surfaces */
+.dj-app .card,.dj-app .dj-card,.dj-app .dj-portal-card,.dj-app .dj-cycle,.dj-app .dj-empty,.dj-app .dj-future,.dj-app .dj-stat,.dj-app .dj-hero+.card,.dj-app .dj-home .dj-card,.dj-app .dj-home .dj-stat,.dj-app .inv-edit .panel,.dj-app .inv-edit .line-row,.dj-app .inv-edit .cheque-row,
+.dj-app .dj-home .dj-cycle,.dj-app .dj-home .dj-empty,.dj-app .dj-home .dj-future{
+  background:linear-gradient(145deg,#172A43,#101F33)!important;
+  border:1px solid var(--edge)!important;
+  color:var(--silver)!important;
+  box-shadow:0 10px 24px #0002!important;
+}
+.dj-app .card-header,.dj-app .card-footer{background:#20314A!important;color:#F5E9D0!important;border-color:var(--edge)!important}
+.dj-app .dj-portal-card:hover,.dj-app .dj-card:hover,.dj-app .dj-home .dj-card:hover{border-color:#AD8B50!important;box-shadow:0 15px 32px #0006!important;transform:translateY(-3px)}
+.dj-app .dj-featured,.dj-app .dj-portal-feature{background:linear-gradient(140deg,#1E3047,#17243B)!important;border-color:#897247!important}
+.dj-app .dj-note,.dj-app .dj-card-label,.dj-app .dj-pill{background:#3D362A!important;color:#F0D5A2!important;border:1px solid #796039!important}
+.dj-app .dj-icon,.dj-app .dj-card-icon,.dj-app .dj-icon.blue,.dj-app .dj-icon.gold,.dj-app .dj-icon.lilac{background:linear-gradient(130deg,#3C3742,#272E44)!important;color:#F1D59C!important}
+.dj-app .dj-home .dj-hero,.dj-app .dj-portal-hero,.dj-app .inv-edit .hero,
+.dj-app .p-4.rounded-4.text-white[style*="background"],.dj-app .p-4.rounded-4.text-white[style*="linear-gradient"]{
+  background:radial-gradient(circle at 15% 12%,#3A4056 0%,transparent 45%),linear-gradient(110deg,#091524,#172B46 64%,#332E30)!important;
+  border:1px solid #5A4A3B!important;
+  color:#F7F6F2!important;
+  box-shadow:0 18px 34px #0005!important;
+}
+.dj-app .dj-home .dj-hero p,.dj-app .dj-portal-hero p{color:#C7D1DF!important}
+.dj-app .dj-home .dj-context,.dj-app .dj-hero-meta span{color:#E9D7AF!important;background:#FFFFFF0B!important;border-color:#D0A85F55!important}
+/* Headings & text hardcoded in earlier view styles */
+.dj-app h1,.dj-app h2,.dj-app h3,.dj-app h4,.dj-app h5,.dj-app h6,
+.dj-app .dj-home .dj-card h3,.dj-app .dj-home .dj-heading h2,.dj-app .dj-home .dj-cycle h3,
+.dj-app .dj-portal-card h3,.dj-app .dj-portal-heading h2,.dj-app .dj-future h3,
+.dj-app .dj-home .dj-stat strong,.dj-app .dj-home .dj-empty h3,.dj-app .inv-edit label{color:#F2F3F8!important}
+.dj-app .dj-kicker,.dj-app .dj-eyebrow,.dj-app .dj-home .dj-kicker,.dj-app .dj-home .dj-stat small{color:var(--gold-strong)!important}
+.dj-app p,.dj-app .dj-home .dj-card p,.dj-app .dj-home .dj-heading p,.dj-app .dj-portal-card p,.dj-app .dj-future p,.dj-app .dj-home .dj-stat-label,.dj-app .dj-home .dj-empty p,.dj-app .dj-home .dj-cycle p{color:#B7C4D6!important}
+.dj-app label,.dj-app .form-label,.dj-app .dj-home label{color:#E0E7F1!important}
+/* Forms */
+.dj-app .form-control,.dj-app .form-select,.dj-app .input,.dj-app textarea,.dj-app input[type="date"],.dj-app input[type="number"],.dj-app input[type="email"],.dj-app input[type="text"],.dj-app input[type="password"]{
+  color:#F1F4F9!important;background-color:#0B1A2C!important;border:1px solid #40516A!important;border-radius:11px!important;
+}
+.dj-app .form-control:focus,.dj-app .form-select:focus,.dj-app .input:focus,.dj-app textarea:focus{
+  background-color:#102339!important;border-color:#D9B66D!important;box-shadow:0 0 0 3px #C79B5030!important;color:#fff!important;
+}
+.dj-app input::placeholder,.dj-app textarea::placeholder{color:#8F9FB6!important}
+.dj-app .form-select{color-scheme:dark}
+.dj-app .form-check-input{background-color:#152840;border-color:#617088}
+.dj-app .form-check-input:checked{background-color:#BE9754;border-color:#D6B26D}
+.dj-app .input-group-text{background:#253550;border-color:#43526B;color:#E5D3AC}
+/* Buttons */
+.dj-app .btn-success,.dj-app .btn-primary,.dj-app .dj-btn,.dj-app .dj-home .dj-btn,.dj-app .dj-command-highlight,.dj-app .dj-card-actions a:first-child{
+  background:linear-gradient(135deg,#F2D59A,#B78B45)!important;border-color:#C9A260!important;color:#142037!important;
+  font-weight:800!important;text-decoration:none!important;
+}
+.dj-app .btn-success:hover,.dj-app .btn-primary:hover,.dj-app .dj-btn:hover,.dj-app .dj-home .dj-btn:hover,.dj-app .dj-command-highlight:hover{background:linear-gradient(135deg,#FFE6B5,#D6AD65)!important;color:#0D1726!important;filter:none!important}
+.dj-app .btn-outline-success,.dj-app .btn-outline-primary,.dj-app .dj-btn.outline,.dj-app .dj-home .dj-btn.outline,
+.dj-app .dj-card-actions a:not(:first-child){background:#172B43!important;color:#F2D7A1!important;border:1px solid #9D824F!important}
+.dj-app .btn-outline-success:hover,.dj-app .btn-outline-primary:hover,.dj-app .dj-btn.outline:hover{background:#51412B!important;color:#fff!important}
+.dj-app .btn-outline-secondary,.dj-app .btn-secondary{background:#243650!important;color:#E7EDF7!important;border-color:#556680!important}
+.dj-app .btn-danger,.dj-app .btn-outline-danger{border-color:#BF767F!important}
+.dj-app .btn-danger{background:#8A3343!important}
+.dj-app .btn-outline-danger{color:#F4A8B2!important}
+.dj-app .btn-outline-danger:hover{color:white!important;background:#963C4B!important}
+.dj-app .btn:focus-visible,.dj-app a:focus-visible,.dj-app button:focus-visible{outline:3px solid #F2D69B!important;outline-offset:3px}
+/* Tables / invoices / records */
+.dj-app .table-responsive{background:#12243B!important;border-color:#344961!important}
+.dj-app .table,.dj-app table.table{color:#E7EDF7!important;--bs-table-bg:transparent;--bs-table-color:#E7EDF7;--bs-table-border-color:#354964;--bs-table-striped-color:#E7EDF7;--bs-table-hover-color:#FFFFFF;--bs-table-hover-bg:#213750}
+.dj-app .table thead th,.dj-app .table th,.dj-app .table-light,.dj-app .table>thead{background:#263A55!important;color:#EFD9AE!important;border-color:#465770!important}
+.dj-app .table td,.dj-app .table tbody tr{background-color:transparent!important;color:#E7EDF7!important;border-color:#354964!important}
+.dj-app .table tbody tr:hover{background-color:#263B55!important}
+.dj-app .table-striped>tbody>tr:nth-of-type(odd){background-color:#1A2C43!important}
+.dj-app .table a{color:#F3D69C!important}
+.dj-app .list-group-item,.dj-app .dropdown-menu,.dj-app .modal-content{background:#14263F!important;border-color:#40526A!important;color:#E9EDF5!important}
+.dj-app .dropdown-item{color:#E9EDF5!important}.dj-app .dropdown-item:hover{background:#263A55!important}
+.dj-app hr,.dj-app .dropdown-divider{border-color:#4B5770!important}
+/* feedback + alerts */
+.dj-app .alert-info{background:#19334D!important;color:#CBE3FA!important;border-color:#375E82!important}
+.dj-app .alert-success{background:#1B3A36!important;color:#C8EBDD!important;border-color:#2F7663!important}
+.dj-app .alert-warning{background:#483B27!important;color:#FFE3AB!important;border-color:#9B7745!important}
+.dj-app .alert-danger{background:#4A2631!important;color:#FFD4DA!important;border-color:#A45467!important}
+.dj-app .badge.bg-warning{color:#19202B!important}
+.dj-app .badge.bg-success{background:#88703E!important;color:white!important}
+.dj-app .dj-search-wrap,.dj-app .dj-search-empty{background:#14263D!important;color:#DDE4EE!important;border-color:var(--edge)!important}
+.dj-app .dj-search-wrap input{background:transparent!important;color:#F1F4F9!important;border:0!important}
+.dj-app .dj-portal-tabs a{background:#1B2F49!important;color:#E5D3AC!important;border-color:#526079!important}
+.dj-app .dj-portal-tabs a:hover{background:#3A372D!important}
+/* Print the invoice on white paper for legibility and ink savings */
+@media print{
+ :root{color-scheme:light}
+ body.dj-app,.dj-app main,.dj-app .card,.dj-app .table-responsive,.dj-app .table,.dj-app .table th,.dj-app .table td,.dj-app h1,.dj-app h2,.dj-app h3,.dj-app p{background:white!important;color:#111827!important;box-shadow:none!important;text-shadow:none!important}
+ .dj-app .dj-topbar,.dj-app .dj-global-nav,.dj-app .dj-sectionbar,.dj-app .dj-site-footer,.dj-app .dj-nav-toggle{display:none!important}
+ .dj-app .table th,.dj-app .table td{border-color:#CBD5E1!important}
+}
+@media (max-width:720px){.dj-app .dj-topbar-inner{gap:8px}.dj-app .dj-brand strong{font-size:.95rem}.dj-app .dj-global-inner a{min-height:42px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.dj-app *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* Restrained motion only — avoids changing form functionality */
+@keyframes djGoldAppear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.dj-app .dj-theme-reveal{animation:djGoldAppear .45s ease both}
+
+/* DAWAJEN official logo */
+.dj-app .dj-logo-mark{width:54px;height:49px;object-fit:contain;flex-shrink:0;border-radius:10px;background:#081220;border:1px solid rgba(216,179,106,.22)}
+@media (max-width:520px){.dj-app .dj-logo-mark{width:42px;height:40px}}

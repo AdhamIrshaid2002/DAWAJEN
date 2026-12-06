@@ -1,0 +1,391 @@
+﻿@model IEnumerable<Dawajen.Models.Cheque>
+
+@{
+    ViewData["Title"] = "صندوق الشيكات";
+    var cheques = (Model ?? Enumerable.Empty<Dawajen.Models.Cheque>()).ToList();
+    var receivedOpen = cheques.Where(x => x.Direction == "Received" && (x.Status == "Pending" || x.Status == "Deposited")).ToList();
+    var issuedOpen = cheques.Where(x => x.Direction == "Issued" && x.Status == "Pending").ToList();
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    int overdueCount = cheques.Count(x => (x.Status == "Pending" || x.Status == "Deposited") && x.DueDate < today);
+    int depositedCount = cheques.Count(x => x.Status == "Deposited");
+}
+
+<style>
+    .cq-page {
+        direction: rtl;
+        color: #18342a;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    .cq-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 22px;
+        background: linear-gradient(120deg,#102e25,#145a3c 65%,#198256);
+        color: #fff;
+        padding: 32px;
+    }
+
+        .cq-hero::after {
+            content: '';
+            position: absolute;
+            height: 240px;
+            width: 240px;
+            border: 1px solid rgba(255,255,255,.13);
+            border-radius: 50%;
+            left: -100px;
+            top: -118px;
+            pointer-events: none;
+        }
+
+        .cq-hero small {
+            color: #b9eed2;
+            font-weight: 700;
+            letter-spacing: .12em;
+        }
+
+        .cq-hero h1 {
+            font-size: clamp(1.45rem, 3vw, 2rem);
+            font-weight: 800;
+        }
+
+    .cq-stat {
+        background: #fff;
+        border: 1px solid #e3ebe6;
+        border-radius: 18px;
+        padding: 21px;
+        height: 100%;
+        box-shadow: 0 7px 22px rgba(21,75,49,.045);
+    }
+
+    .cq-stat-label {
+        color: #637a6d;
+        font-size: .86rem;
+    }
+
+    .cq-stat-value {
+        color: #155c3c;
+        font-weight: 800;
+        font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+        font-variant-numeric: tabular-nums;
+    }
+
+        .cq-stat-value.copper {
+            color: #a75b19;
+        }
+
+        .cq-stat-value.ink {
+            color: #25394b;
+        }
+
+    .cq-panel {
+        background: #fff;
+        border: 1px solid #e3ebe6;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 8px 28px rgba(21,75,49,.045);
+    }
+
+    .cq-panel-head {
+        padding: 23px;
+        border-bottom: 1px solid #e9efeb;
+    }
+
+    .cq-table {
+        margin: 0;
+        white-space: nowrap;
+    }
+
+        .cq-table thead th {
+            background: #f2f8f4;
+            color: #496356;
+            font-size: .84rem;
+            padding: 16px;
+            border-bottom: 1px solid #e6eee8;
+        }
+
+        .cq-table tbody td {
+            vertical-align: middle;
+            padding: 15px 16px;
+            border-color: #edf2ef;
+        }
+
+        .cq-table tbody tr:hover {
+            background: #f9fcfa;
+        }
+
+    .cq-no {
+        color: #155f3c;
+        font-weight: 800;
+    }
+
+    .cq-type, .cq-status {
+        display: inline-flex;
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: .78rem;
+        font-weight: 700;
+    }
+
+        .cq-type.in {
+            color: #146c43;
+            background: #e0f6e8;
+        }
+
+        .cq-type.out {
+            color: #a6521c;
+            background: #fff0e1;
+        }
+
+        .cq-status.pending {
+            background: #fff3d0;
+            color: #845e0d;
+        }
+
+        .cq-status.deposited {
+            background: #e2f0ff;
+            color: #165e92;
+        }
+
+        .cq-status.cleared {
+            background: #dff6e8;
+            color: #11643b;
+        }
+
+        .cq-status.returned {
+            background: #ffe5e5;
+            color: #a12434;
+        }
+
+        .cq-status.cancelled {
+            background: #eaedf0;
+            color: #566573;
+        }
+
+    .cq-table .btn {
+        border-radius: 9px;
+        font-size: .78rem;
+        font-weight: 700;
+    }
+
+    .cq-actions {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        flex-wrap: nowrap;
+    }
+
+    .cq-empty {
+        padding: 48px 16px;
+        color: #6c8075;
+        text-align: center;
+    }
+
+    @@media (max-width: 767px) {
+        .cq-hero {
+            padding: 24px 20px;
+        }
+
+        .cq-panel-head {
+            padding: 18px;
+        }
+    }
+</style>
+
+<div class="container py-4 py-lg-5 cq-page">
+    <div class="cq-hero mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 position-relative">
+            <div>
+                <small>DAWAJEN / FINANCE / CHEQUES</small>
+                <h1 class="mt-2 mb-2">إدارة الشيكات</h1>
+                <p class="mb-0" style="color:#d9f5e4">سجل موحد للشيكات الواردة والصادرة، متابعة الاستحقاق والإيداع، وإدارة المستندات.</p>
+            </div>
+            <span class="badge bg-light text-success px-3 py-2 rounded-pill">الإدارة المالية</span>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success rounded-3" role="status">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger rounded-3" role="alert">@TempData["Error"]</div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="cq-stat">
+                <div class="cq-stat-label mb-2">شيكات واردة غير محصلة</div>
+                <div class="cq-stat-value">@receivedOpen.Sum(x => x.Amount).ToString("N2") <span class="fs-6">₪</span></div>
+                <div class="small text-muted mt-2">@receivedOpen.Count شيك قيد المتابعة أو مودع</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="cq-stat">
+                <div class="cq-stat-label mb-2">شيكات صادرة قيد المتابعة</div>
+                <div class="cq-stat-value copper">@issuedOpen.Sum(x => x.Amount).ToString("N2") <span class="fs-6">₪</span></div>
+                <div class="small text-muted mt-2">@issuedOpen.Count شيك صادر</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="cq-stat">
+                <div class="cq-stat-label mb-2">شيكات مودعة</div>
+                <div class="cq-stat-value ink">@depositedCount</div>
+                <div class="small text-muted mt-2">بانتظار تأكيد التحصيل البنكي</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="cq-stat">
+                <div class="cq-stat-label mb-2">متأخرة عن الاستحقاق</div>
+                <div class="cq-stat-value copper">@overdueCount</div>
+                <div class="small text-muted mt-2">معلقة أو مودعة وتجاوزت الاستحقاق</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a asp-controller="Cheques" asp-action="Create" asp-route-direction="Received" class="btn btn-success rounded-3 px-4 py-2 fw-bold">+ تسجيل شيك وارد</a>
+        <a asp-controller="Cheques" asp-action="Create" asp-route-direction="Issued" class="btn btn-outline-success rounded-3 px-4 py-2 fw-bold">+ تسجيل شيك صادر</a>
+    </div>
+
+    <section class="cq-panel">
+        <div class="cq-panel-head">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                    <h2 class="h5 fw-bold mb-1" style="color:#14532d">سجل الشيكات</h2>
+                    <div class="small text-muted">ابحث وصفِّ النتائج ضمن الشيكات المحمّلة</div>
+                </div>
+                <span class="badge bg-light text-dark border px-3 py-2">@cheques.Count شيك</span>
+            </div>
+            <div class="row g-2">
+                <div class="col-12 col-md-6"><input id="chequeSearch" type="search" class="form-control" placeholder="بحث برقم الشيك، البنك، الجهة أو المبلغ" aria-label="بحث في الشيكات" /></div>
+                <div class="col-6 col-md-3">
+                    <select id="chequeDirection" class="form-select" aria-label="تصفية حسب النوع">
+                        <option value="all">كل الأنواع</option>
+                        <option value="Received">وارد</option>
+                        <option value="Issued">صادر</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <select id="chequeStatus" class="form-select" aria-label="تصفية حسب الحالة">
+                        <option value="all">كل الحالات</option>
+                        <option value="Pending">قيد المتابعة</option>
+                        <option value="Deposited">مودع</option>
+                        <option value="Cleared">تمت التسوية</option>
+                        <option value="Returned">مرتجع</option>
+                        <option value="Cancelled">ملغي</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        @if (!cheques.Any())
+        {
+            <div class="cq-empty">
+                <div class="fs-2 mb-2">🧾</div>
+                لا توجد شيكات مسجلة حالياً.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover cq-table">
+                    <thead>
+                        <tr>
+                            <th>رقم الشيك</th>
+                            <th>النوع</th>
+                            <th>البنك</th>
+                            <th>العميل / المورد</th>
+                            <th>المبلغ</th>
+                            <th>الاستحقاق</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var cheque in cheques)
+                        {
+                            var statusName = cheque.Status switch
+                            {
+                                "Pending" => "قيد المتابعة",
+                                "Deposited" => "مودع لدى البنك",
+                                "Cleared" => "تمت التسوية",
+                                "Returned" => "مرتجع",
+                                "Cancelled" => "ملغي",
+                                _ => cheque.Status
+                            };
+                            var statusStyle = cheque.Status switch
+                            {
+                                "Pending" => "pending",
+                                "Deposited" => "deposited",
+                                "Cleared" => "cleared",
+                                "Returned" => "returned",
+                                _ => "cancelled"
+                            };
+                            bool canDelete = cheque.Status == "Pending" &&
+                                !cheque.LinkedCashVoucherId.HasValue &&
+                                !cheque.RecognitionJournalEntryId.HasValue &&
+                                !cheque.SettlementJournalEntryId.HasValue &&
+                                !cheque.ReturnJournalEntryId.HasValue;
+                            <tr class="cq-row" data-direction="@cheque.Direction" data-status="@cheque.Status">
+                                <td><span class="cq-no" dir="ltr">@cheque.ChequeNumber</span></td>
+                                <td><span class="cq-type @(cheque.Direction == "Received" ? "in" : "out")">@(cheque.Direction == "Received" ? "وارد" : "صادر")</span></td>
+                                <td>@cheque.BankName</td>
+                                <td>@(cheque.Party?.Name ?? "غير محدد")</td>
+                                <td class="fw-bold text-nowrap">@cheque.Amount.ToString("N2") ₪</td>
+                                <td>@cheque.DueDate.ToString("yyyy-MM-dd")</td>
+                                <td><span class="cq-status @statusStyle">@statusName</span></td>
+                                <td>
+                                    <div class="cq-actions">
+                                        <a asp-controller="Cheques" asp-action="Details" asp-route-id="@cheque.Id" class="btn btn-outline-success btn-sm">التفاصيل</a>
+                                        @if (canDelete)
+                                        {
+                                            <form asp-controller="Cheques" asp-action="Delete" asp-route-id="@cheque.Id" method="post" class="d-inline"
+                                                  onsubmit="return confirm('هل أنت متأكد من حذف هذا الشيك؟ لن يظهر بعد الحذف في السجل.');">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">🗑️ حذف</button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div id="chequeNoResults" class="cq-empty" style="display:none">لا توجد شيكات تطابق البحث أو التصفية.</div>
+        }
+    </section>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+        <span class="text-muted small">الإيداع لا يعني التحصيل، ولا يغيّر الرصيد البنكي تلقائياً.</span>
+        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary rounded-3">العودة للوحة التحكم</a>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const search = document.getElementById('chequeSearch');
+        const direction = document.getElementById('chequeDirection');
+        const status = document.getElementById('chequeStatus');
+        const rows = Array.from(document.querySelectorAll('.cq-row'));
+        const noResults = document.getElementById('chequeNoResults');
+        if (!search || !direction || !status) return;
+        const filter = () => {
+            const q = search.value.trim().toLocaleLowerCase();
+            let count = 0;
+            rows.forEach(row => {
+                const matches = row.textContent.toLocaleLowerCase().includes(q) &&
+                    (direction.value === 'all' || direction.value === row.dataset.direction) &&
+                    (status.value === 'all' || status.value === row.dataset.status);
+                row.hidden = !matches;
+                if (matches) count++;
+            });
+            if (noResults) noResults.style.display = rows.length && !count ? 'block' : 'none';
+        };
+        search.addEventListener('input', filter);
+        direction.addEventListener('change', filter);
+        status.addEventListener('change', filter);
+    })();
+</script>

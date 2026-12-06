@@ -1,0 +1,620 @@
+﻿@model Dawajen.Models.Cheque
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "تفاصيل الشيك";
+
+    bool isReceived = Model.Direction == "Received";
+    bool canDeposit = isReceived && Model.Status == "Pending";
+    bool canLinkReceipt = isReceived && Model.Status == "Deposited" && !Model.LinkedCashVoucherId.HasValue;
+    bool canDelete = Model.Status == "Pending" && !Model.LinkedCashVoucherId.HasValue
+        && !Model.LinkedPaymentVoucherId.HasValue
+        && !Model.RecognitionJournalEntryId.HasValue
+        && !Model.SettlementJournalEntryId.HasValue
+        && !Model.ReturnJournalEntryId.HasValue;
+
+    string directionName = isReceived ? "شيك وارد" : "شيك صادر";
+    string statusName = Model.Status switch
+    {
+        "Pending" => "قيد المتابعة",
+        "Deposited" => "مودع لدى البنك",
+        "Cleared" => "تمت التسوية",
+        "Returned" => "شيك مرتجع",
+        "Cancelled" => "ملغي",
+        _ => Model.Status
+    };
+
+    string statusClass = Model.Status switch
+    {
+        "Pending" => "pending",
+        "Deposited" => "deposited",
+        "Cleared" => "cleared",
+        "Returned" => "returned",
+        "Cancelled" => "cancelled",
+        _ => "cancelled"
+    };
+
+    var bankAccounts = ViewBag.BankAccounts as IEnumerable<SelectListItem>
+        ?? Enumerable.Empty<SelectListItem>();
+    var receiptOptions = ViewBag.ReceiptOptions as IEnumerable<SelectListItem>
+        ?? Enumerable.Empty<SelectListItem>();
+    var paymentOptions = ViewBag.PaymentOptions as IEnumerable<SelectListItem>
+        ?? Enumerable.Empty<SelectListItem>();
+}
+
+<style>
+    .cheque-details {
+        direction: rtl;
+        color: #172b26;
+    }
+
+        .cheque-details .cheque-hero {
+            background: linear-gradient(120deg, #0d362b 0%, #145b43 58%, #18734e 100%);
+            border-radius: 22px;
+            color: #fff;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .cheque-details .cheque-hero::after {
+                content: "";
+                position: absolute;
+                width: 230px;
+                height: 230px;
+                border: 1px solid rgba(255,255,255,.13);
+                border-radius: 50%;
+                left: -90px;
+                top: -115px;
+                pointer-events: none;
+            }
+
+        .cheque-details .eyebrow {
+            letter-spacing: .10em;
+            font-size: .75rem;
+            color: #c2f0d7;
+            font-weight: 700;
+        }
+
+        .cheque-details .surface {
+            background: #fff;
+            border: 1px solid #e4eae7;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(12,52,35,.055);
+        }
+
+        .cheque-details .detail-label {
+            font-size: .85rem;
+            color: #6b8076;
+            margin-bottom: 7px;
+        }
+
+        .cheque-details .detail-value {
+            font-weight: 700;
+            color: #173b30;
+            overflow-wrap: anywhere;
+        }
+
+        .cheque-details .detail-item {
+            padding: 18px 0;
+            border-bottom: 1px solid #edf1ef;
+        }
+
+            .cheque-details .detail-item:last-child {
+                border-bottom: 0;
+            }
+
+        .cheque-details .amount-panel {
+            background: #f1faf5;
+            border: 1px solid #d4ecdd;
+            padding: 22px;
+            border-radius: 16px;
+        }
+
+        .cheque-details .amount-value {
+            font-size: clamp(1.7rem, 4vw, 2.35rem);
+            font-weight: 800;
+            color: #11663f;
+        }
+
+        .cheque-details .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 15px;
+            border-radius: 999px;
+            font-size: .85rem;
+            font-weight: 800;
+        }
+
+            .cheque-details .status-pill.pending {
+                background: #fff4d4;
+                color: #80560b;
+            }
+
+            .cheque-details .status-pill.deposited {
+                background: #e0f0ff;
+                color: #185f91;
+            }
+
+            .cheque-details .status-pill.cleared {
+                background: #dff7e9;
+                color: #146c43;
+            }
+
+            .cheque-details .status-pill.returned {
+                background: #ffe5e5;
+                color: #a11e32;
+            }
+
+            .cheque-details .status-pill.cancelled {
+                background: #e8ecf0;
+                color: #4e5d6a;
+            }
+
+        .cheque-details .btn-emerald {
+            background: #167347;
+            color: white;
+            font-weight: 700;
+            border-radius: 11px;
+            padding: 11px 22px;
+            border: 1px solid #167347;
+        }
+
+            .cheque-details .btn-emerald:hover {
+                background: #0e5b37;
+                color: white;
+            }
+
+        .cheque-details .deposit-panel {
+            background: #f7fcf9;
+            border: 1px solid #cce9d8;
+            border-radius: 18px;
+            padding: 24px;
+        }
+
+        .cheque-details .form-select {
+            min-height: 46px;
+            border-radius: 11px;
+        }
+
+        .cheque-details .link-panel {
+            background: #f8fafc;
+            border: 1px solid #dbe5ed;
+            border-radius: 18px;
+            padding: 24px;
+        }
+
+        .cheque-details .linked-receipt {
+            background: #edf9f1;
+            border: 1px solid #bce4c8;
+            border-radius: 16px;
+            padding: 22px;
+        }
+
+        .cheque-details .danger-panel {
+            background: #fffafa;
+            border: 1px solid #f2caca;
+            border-radius: 18px;
+            padding: 22px;
+        }
+
+    @@media (max-width: 767px) {
+        .cheque-details .cheque-hero {
+            padding: 24px 20px;
+        }
+
+        .cheque-details .surface {
+            border-radius: 15px;
+        }
+    }
+</style>
+
+<div class="container py-4 py-lg-5 cheque-details">
+    <div class="cheque-hero mb-4">
+        <div class="d-flex flex-wrap gap-3 align-items-start justify-content-between position-relative">
+            <div>
+                <div class="eyebrow mb-2">DAWAJEN / FINANCE / CHEQUES</div>
+                <h1 class="h3 fw-bold mb-2">تفاصيل @directionName</h1>
+                <p class="mb-0" style="color:#d9f7e5">رقم الشيك: <span dir="ltr" class="fw-bold">@Model.ChequeNumber</span></p>
+            </div>
+            <a asp-controller="Cheques" asp-action="Index"
+               class="btn btn-light fw-bold rounded-3 px-3 py-2">
+                العودة إلى سجل الشيكات
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success rounded-3" role="status">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger rounded-3" role="alert">@TempData["Error"]</div>
+    }
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-8">
+            <section class="surface p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                    <div>
+                        <div class="text-muted small mb-1">المعلومات الأساسية</div>
+                        <h2 class="h5 fw-bold mb-0">بيانات الشيك</h2>
+                    </div>
+                    <span class="status-pill @statusClass">● @statusName</span>
+                </div>
+
+                <div class="row gx-4">
+                    <div class="col-md-6 detail-item">
+                        <div class="detail-label">نوع الشيك</div>
+                        <div class="detail-value">@directionName</div>
+                    </div>
+                    <div class="col-md-6 detail-item">
+                        <div class="detail-label">رقم الشيك</div>
+                        <div class="detail-value" dir="ltr" style="text-align:right">@Model.ChequeNumber</div>
+                    </div>
+                    <div class="col-md-6 detail-item">
+                        <div class="detail-label">البنك المُصدر</div>
+                        <div class="detail-value">@Model.BankName</div>
+                    </div>
+                    <div class="col-md-6 detail-item">
+                        <div class="detail-label">@(isReceived ? "العميل" : "المورد")</div>
+                        <div class="detail-value">@(Model.Party?.Name ?? "غير محدد")</div>
+                    </div>
+                    <div class="col-md-6 detail-item">
+                        <div class="detail-label">تاريخ الإصدار</div>
+                        <div class="detail-value" dir="ltr" style="text-align:right">@Model.IssueDate.ToString("yyyy-MM-dd")</div>
+                    </div>
+                    <div class="col-md-6 detail-item">
+                        <div class="detail-label">تاريخ الاستحقاق</div>
+                        <div class="detail-value" dir="ltr" style="text-align:right">@Model.DueDate.ToString("yyyy-MM-dd")</div>
+                    </div>
+                    <div class="col-12 detail-item">
+                        <div class="detail-label">ملاحظات</div>
+                        <div class="detail-value" style="white-space:pre-wrap">@(string.IsNullOrWhiteSpace(Model.Notes) ? "لا توجد ملاحظات" : Model.Notes)</div>
+                    </div>
+                </div>
+            </section>
+
+            @if (canDeposit)
+            {
+                <section class="deposit-panel">
+                    <h2 class="h5 fw-bold" style="color:#145a3a">تسجيل إيداع الشيك لدى البنك</h2>
+                    <p class="text-muted small mb-4">
+                        سجّل الإيداع بعد تسليم الشيك فعلياً للبنك. هذه العملية لا تعني تحصيل الشيك، ولا تغيّر الرصيد البنكي.
+                    </p>
+
+                    @if (!bankAccounts.Any())
+                    {
+                        <div class="alert alert-warning mb-0">
+                            لا توجد حسابات بنكية نشطة متاحة لهذا البركس. أضف حساباً بنكياً أولاً، أو تأكد من تحميل الخيارات في دالة Details.
+                        </div>
+                    }
+                    else
+                    {
+                        <form asp-controller="Cheques" asp-action="Deposit"
+                              asp-route-id="@Model.Id" method="post"
+                              onsubmit="return confirm('هل تؤكد أن الشيك أودع فعلياً في البنك المحدد؟');">
+                            @Html.AntiForgeryToken()
+                            <label for="moneyAccountId" class="form-label fw-bold">الحساب البنكي المستلم للشيك</label>
+                            <select id="moneyAccountId" name="moneyAccountId" class="form-select mb-3" required>
+                                <option value="">-- اختر الحساب البنكي --</option>
+                                @foreach (var bank in bankAccounts)
+                                {
+                                    <option value="@bank.Value">@bank.Text</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-emerald">تأكيد إيداع الشيك</button>
+                        </form>
+                    }
+                </section>
+            }
+            else if (isReceived && Model.Status == "Deposited")
+            {
+                <div class="alert alert-info rounded-4">
+                    تم تسجيل إيداع الشيك لدى البنك، وهو الآن بانتظار التحصيل الفعلي.
+                    @if (Model.MoneyAccount != null)
+                    {
+                        <div class="mt-2 fw-bold">الحساب البنكي: @Model.MoneyAccount.Name</div>
+                    }
+                    لم يتغير الرصيد البنكي بمجرد الإيداع.
+                </div>
+            }
+            @* الربط إجراء توثيقي فقط ولا ينشئ قيداً جديداً. *@
+            @if (canLinkReceipt)
+            {
+                <section class="link-panel mt-4">
+                    <h2 class="h5 fw-bold mb-2" style="color:#173b30">ربط الشيك بسند قبض سابق</h2>
+                    <p class="text-muted small lh-lg mb-3">
+                        إذا كنت سجلت قيمة هذا الشيك مسبقاً بسند قبض على الحساب البنكي نفسه،
+                        اختر السند هنا. الربط لا يزيد الرصيد مرة ثانية ولا يؤكد التحصيل البنكي.
+                    </p>
+
+                    @if (!receiptOptions.Any())
+                    {
+                        <div class="alert alert-warning mb-0">
+                            لا توجد سندات قبض مطابقة متاحة للربط. تحقق من مبلغ الشيك،
+                            والحساب البنكي، والجهة، ومن تحميل ViewBag.ReceiptOptions في Controller.
+                        </div>
+                    }
+                    else
+                    {
+                        <form asp-controller="Cheques" asp-action="LinkReceipt"
+                              asp-route-id="@Model.Id" method="post"
+                              onsubmit="return confirm('هل تؤكد ربط الشيك بسند القبض المحدد؟ لن يُنشأ قيد محاسبي جديد.');">
+                            @Html.AntiForgeryToken()
+                            <label for="voucherId" class="form-label fw-bold">سند القبض المطابق</label>
+                            <select id="voucherId" name="voucherId" class="form-select mb-3" required>
+                                <option value="">-- اختر سند القبض --</option>
+                                @foreach (var receipt in receiptOptions)
+                                {
+                                    <option value="@receipt.Value">@receipt.Text</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-emerald">تأكيد ربط السند</button>
+                        </form>
+                    }
+                </section>
+            }
+            else if (Model.LinkedCashVoucherId.HasValue)
+            {
+                <section class="linked-receipt mt-4">
+                    <h2 class="h6 fw-bold text-success mb-2">سند قبض مرتبط</h2>
+                    <p class="mb-3">
+                        تم ربط هذا الشيك بسند القبض رقم
+                        <strong>#@Model.LinkedCashVoucherId</strong>.
+                        هذا الارتباط لا يثبت تحصيل الشيك من البنك.
+                    </p>
+                    <a asp-controller="CashVouchers" asp-action="Details"
+                       asp-route-id="@Model.LinkedCashVoucherId"
+                       class="btn btn-outline-success rounded-3">عرض سند القبض</a>
+                </section>
+            }
+
+            @if (isReceived && Model.Status == "Deposited")
+            {
+                <section class="surface p-4 mt-4">
+                    <h2 class="h5 fw-bold text-success">تأكيد التحصيل الفعلي من البنك</h2>
+                    <p class="small text-muted lh-lg">
+                        استخدم هذا الإجراء فقط بعد وصول تأكيد البنك. إذا كان هناك سند قبض مرتبط
+                        فلن يُنشأ قيد جديد. وإذا لم يوجد سند، فسيُنشأ سند قبض ذمم للعملية مرة واحدة،
+                        بشرط وجود عميل وحساب ذمم 1140 صالح.
+                    </p>
+                    <form asp-controller="Cheques" asp-action="Clear" asp-route-id="@Model.Id"
+                          method="post" onsubmit="return confirm('هل أكد البنك التحصيل الفعلي؟ هذه عملية مالية.');">
+                        @Html.AntiForgeryToken()
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" name="confirmBankCleared" value="true"
+                                   id="confirmBankCleared" required />
+                            <label class="form-check-label" for="confirmBankCleared">تأكدت من تحصيل الشيك فعلياً من البنك</label>
+                        </div>
+                        @if (!Model.LinkedCashVoucherId.HasValue)
+                        {
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" name="confirmNoExistingReceipt" value="true"
+                                       id="confirmNoExistingReceipt" required />
+                                <label class="form-check-label" for="confirmNoExistingReceipt">
+                                    تأكدت أنه لا يوجد سند قبض سابق لهذه العملية
+                                </label>
+                            </div>
+                        }
+                        <button type="submit" class="btn btn-emerald">تأكيد تحصيل الشيك</button>
+                    </form>
+                </section>
+            }
+
+            @if (isReceived && (Model.Status == "Deposited" || Model.Status == "Cleared"))
+            {
+                <section class="surface p-4 mt-4">
+                    <h2 class="h5 fw-bold text-danger">تسجيل شيك مرتجع</h2>
+                    <p class="small text-muted lh-lg">
+                        سجّل الإرجاع فقط بعد تأكيد البنك. إذا سبق اعتماد سند قبض مرتبط
+                        سيتم عكسه، وقد تُرفض العملية إذا لم يكفِ الرصيد البنكي.
+                    </p>
+                    <form asp-controller="Cheques" asp-action="Return" asp-route-id="@Model.Id"
+                          method="post"
+                          onsubmit="return confirm('تأكيد إرجاع الشيك وعكس أي سند قبض مرتبط؟');">
+                        @Html.AntiForgeryToken()
+                        <label for="reason" class="form-label fw-bold">سبب الإرجاع</label>
+                        <textarea id="reason" name="reason" class="form-control mb-3" rows="3"
+                                  minlength="5" maxlength="400" required></textarea>
+                        <button type="submit" class="btn btn-outline-danger">تأكيد إرجاع الشيك</button>
+                    </form>
+                </section>
+            }
+            else if (Model.Status == "Returned")
+            {
+                <div class="alert alert-danger mt-4">
+                    <strong>تم إرجاع الشيك.</strong>
+                    @if (!string.IsNullOrWhiteSpace(Model.ReturnReason))
+                    {
+                        <div>السبب: @Model.ReturnReason</div>
+                    }
+                </div>
+            }
+
+
+            @* الشيكات الصادرة — هذه الصفحة معرفة بنوع Cheque لذلك الخصائص nullable تُقرأ دون RuntimeBinder *@
+            @if (!isReceived && Model.Status == "Pending")
+            {
+                <section class="surface p-4 mt-4">
+                    <h2 class="h5 fw-bold text-success mb-3">إدارة الشيك الصادر للمورد</h2>
+
+                    @if (Model.LinkedPaymentVoucherId == null)
+                    {
+                        <p class="small text-muted lh-lg">
+                            إذا كان هذا الشيك مرتبطاً بسند صرف مُرحّل سابقاً، اربطه أولاً حتى لا يُخصم المبلغ من البنك مرتين.
+                        </p>
+                        @if (paymentOptions.Any())
+                        {
+                            <form asp-controller="Cheques" asp-action="LinkPayment"
+                                  asp-route-id="@Model.Id" method="post" class="mb-4"
+                                  onsubmit="return confirm('هل تؤكد أن سند الصرف المحدد يخص نفس هذا الشيك؟');">
+                                @Html.AntiForgeryToken()
+                                <label for="issuedVoucherId" class="form-label fw-bold">سند الصرف السابق</label>
+                                <select id="issuedVoucherId" name="voucherId" class="form-select mb-3" required>
+                                    <option value="">اختر سند صرف مطابقاً</option>
+                                    @foreach (var opt in paymentOptions)
+                                    {
+                                        <option value="@opt.Value">@opt.Text</option>
+                                    }
+                                </select>
+                                <button type="submit" class="btn btn-outline-success">ربط سند الصرف</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info rounded-3">
+                                لا يوجد سند صرف مطابق جاهز للربط. لا تُنشئ سنداً جديداً فقط لإزالة هذه الرسالة.
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-info rounded-3">
+                            هذا الشيك مرتبط بسند صرف رقم <strong>#@Model.LinkedPaymentVoucherId</strong>؛
+                            لن يُخصم المبلغ مرة أخرى عند تأكيد الصرف.
+                            <div class="mt-2">
+                                <a asp-controller="CashVouchers" asp-action="Details"
+                                   asp-route-id="@Model.LinkedPaymentVoucherId"
+                                   class="alert-link">عرض سند الصرف</a>
+                            </div>
+                        </div>
+                    }
+
+                    <hr class="my-4" />
+                    <h3 class="h6 fw-bold mb-3">تأكيد صرف الشيك من البنك</h3>
+                    <p class="small text-muted">
+                        لا تستخدم هذا الإجراء إلا بعد تأكيد البنك للصرف الفعلي، ولتسوية ذمة مورد مسجلة مسبقاً.
+                    </p>
+                    @if (bankAccounts.Any())
+                    {
+                        <form asp-controller="Cheques" asp-action="SettleIssued"
+                              asp-route-id="@Model.Id" method="post"
+                              onsubmit="return confirm('هل أكد البنك صرف الشيك فعلياً؟ ستُنفّذ عملية مالية.');">
+                            @Html.AntiForgeryToken()
+                            <label for="issuedMoneyAccountId" class="form-label fw-bold">الحساب البنكي</label>
+                            <select id="issuedMoneyAccountId" name="moneyAccountId" class="form-select mb-3" required>
+                                <option value="">اختر الحساب البنكي</option>
+                                @foreach (var bank in bankAccounts)
+                                {
+                                    if (Model.MoneyAccountId.HasValue && bank.Value == Model.MoneyAccountId.Value.ToString())
+                                    {
+                                        <option value="@bank.Value" selected>@bank.Text</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@bank.Value">@bank.Text</option>
+                                    }
+                                }
+                            </select>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" name="confirmBankPaid"
+                                       value="true" id="confirmBankPaid" required />
+                                <label class="form-check-label" for="confirmBankPaid">أؤكد أن البنك صرف قيمة الشيك فعلياً</label>
+                            </div>
+                            @if (Model.LinkedPaymentVoucherId == null)
+                            {
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox"
+                                           name="confirmNoExistingPayment" value="true"
+                                           id="confirmNoExistingPayment" required />
+                                    <label class="form-check-label" for="confirmNoExistingPayment">
+                                        تأكدت من عدم وجود سند صرف سابق لنفس العملية، وأن المبلغ مستحق للمورد
+                                    </label>
+                                </div>
+                            }
+                            <button type="submit" class="btn btn-emerald">تأكيد صرف الشيك</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">لا يوجد حساب بنكي نشط في هذا البركس.</div>
+                    }
+                </section>
+            }
+
+            @if (!isReceived && (Model.Status == "Pending" || Model.Status == "Cleared"))
+            {
+                <section class="danger-panel mt-4">
+                    <h2 class="h5 fw-bold text-danger mb-3">تسجيل إرجاع شيك صادر</h2>
+                    <p class="small text-muted lh-lg">
+                        إن كان الشيك قد صُرف محاسبياً، لا تعكس الصرف إلا عندما تؤكد كشف البنك إعادة المبلغ بالفعل.
+                    </p>
+                    <form asp-controller="Cheques" asp-action="ReturnIssued"
+                          asp-route-id="@Model.Id" method="post"
+                          onsubmit="return confirm('هل أنت متأكد من تسجيل إرجاع هذا الشيك؟');">
+                        @Html.AntiForgeryToken()
+                        <label for="issuedReturnReason" class="form-label fw-bold">سبب الإرجاع</label>
+                        <textarea id="issuedReturnReason" name="reason" class="form-control mb-3"
+                                  minlength="5" maxlength="400" rows="3" required></textarea>
+                        @if (Model.LinkedPaymentVoucherId.HasValue)
+                        {
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox"
+                                       name="confirmBankReversed" value="true"
+                                       id="confirmBankReversed" required />
+                                <label class="form-check-label" for="confirmBankReversed">
+                                    أؤكد أن البنك أعاد المبلغ فعلياً، ويجوز عكس سند الصرف المرتبط
+                                </label>
+                            </div>
+                        }
+                        <button type="submit" class="btn btn-outline-danger">تسجيل إرجاع الشيك</button>
+                    </form>
+                </section>
+            }
+
+            @if (canDelete)
+            {
+                <section class="danger-panel mt-4">
+                    <h2 class="h6 fw-bold text-danger mb-2">حذف شيك غير معتمد</h2>
+                    <p class="small text-muted lh-lg">
+                        يمكنك حذف الشيك المعلّق غير المرتبط بسند أو قيد محاسبي.
+                        لن تؤثر هذه العملية على أرصدة الصندوق أو البنك.
+                    </p>
+                    <form asp-controller="Cheques" asp-action="Delete"
+                          asp-route-id="@Model.Id" method="post"
+                          onsubmit="return confirm('هل أنت متأكد من حذف الشيك؟');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-danger rounded-3">حذف الشيك</button>
+                    </form>
+                </section>
+            }
+
+            @if (Model.Status == "Cleared")
+            {
+                <div class="alert alert-success rounded-4">تم تسجيل حالة الشيك على أنها مسوّاة.</div>
+            }
+            else if (Model.Status == "Returned")
+            {
+                <div class="alert alert-danger rounded-4">هذا الشيك مسجل كشيك مرتجع.</div>
+            }
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <aside class="surface p-4 mb-4">
+                <div class="text-muted small mb-2">القيمة الاسمية للشيك</div>
+                <div class="amount-panel">
+                    <div class="amount-value" dir="ltr" style="text-align:right">
+                        @Model.Amount.ToString("N2") <span class="fs-6">₪</span>
+                    </div>
+                    <div class="small text-muted mt-1">العملة: @Model.Currency</div>
+                </div>
+                <hr class="my-4" />
+                <div class="detail-label">حالة المعاملة</div>
+                <div class="mb-3"><span class="status-pill @statusClass">● @statusName</span></div>
+                <div class="detail-label">الجهة المرتبطة</div>
+                <div class="detail-value">@(Model.Party?.Name ?? "غير محددة")</div>
+            </aside>
+
+            <aside class="surface p-4">
+                <h2 class="h6 fw-bold mb-2">ملاحظة محاسبية</h2>
+                <p class="small text-muted lh-lg mb-0">
+                    تسجيل الشيك وإيداعه للمتابعة لا ينشئان قيد تحصيل أو صرف في البنك تلقائياً.
+                    يجب تنفيذ التسوية المحاسبية عبر إجراء مستقل وآمن بعد تأكيد البنك.
+                </p>
+            </aside>
+        </div>
+    </div>
+</div>

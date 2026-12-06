@@ -1,0 +1,8 @@
+@model List<Dawajen.Models.FarmGrowthRecord>
+@{ViewData["Title"]="سجل النمو";}
+<div class="container py-4" dir="rtl"><h2 class="text-success fw-bold">متابعة النمو والأوزان</h2>
+<a asp-action="Growth" class="btn btn-success mb-3">+ قياس جديد</a>
+<div class="table-responsive border rounded-4 p-3"><table class="table table-hover"><thead><tr><th>التاريخ</th><th>الدورة</th><th>متوسط الوزن</th><th>استهلاك العلف للفترة</th><th>عدد العينة</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead>
+<tbody>@foreach(var x in Model){<tr><td>@x.RecordDate.ToString("yyyy-MM-dd")</td><td>@x.ProductionCycle.CycleName</td><td>@x.AverageWeightKg.ToString("N3") كغم</td><td>@x.FeedUsedKg.ToString("N3") كغم</td><td>@x.SampleSize</td><td>@x.Notes</td>
+<td><a asp-action="Growth" asp-route-id="@x.Id" class="btn btn-sm btn-outline-success">تعديل</a>
+<form class="d-inline" asp-action="DeleteGrowth" asp-route-id="@x.Id" method="post" onsubmit="return confirm('إخفاء هذا القياس؟')">@Html.AntiForgeryToken()<button class="btn btn-sm btn-outline-danger">حذف</button></form></td></tr>}</tbody></table></div></div>

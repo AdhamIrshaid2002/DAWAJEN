@@ -1,0 +1,588 @@
+﻿@model List<Dawajen.Models.CashVoucher>
+
+@{
+    ViewData["Title"] = "إدارة سندات القبض والصرف";
+
+    var vouchers = Model ?? new List<Dawajen.Models.CashVoucher>();
+
+    var posted = vouchers
+        .Where(x => x.Status == "Posted")
+        .ToList();
+
+    decimal totalReceipts = posted
+        .Where(x => x.Type == "Receipt")
+        .Sum(x => x.Amount);
+
+    decimal totalPayments = posted
+        .Where(x => x.Type == "Payment")
+        .Sum(x => x.Amount);
+
+    int receiptCount = posted.Count(x => x.Type == "Receipt");
+    int paymentCount = posted.Count(x => x.Type == "Payment");
+}
+
+<style>
+    .cv-page {
+        direction: rtl;
+        color: #172b24;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    .cv-hero {
+        background: linear-gradient(120deg, #102f24, #166534 70%, #15803d);
+        color: #fff;
+        padding: 32px;
+        border-radius: 20px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .cv-hero::after {
+            content: "";
+            position: absolute;
+            width: 230px;
+            height: 230px;
+            left: -90px;
+            top: -110px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.055);
+            pointer-events: none;
+        }
+
+    .cv-hero-label {
+        color: #bbf7d0;
+        font-size: 12px;
+        letter-spacing: 1px;
+        font-weight: 700;
+    }
+
+    .cv-hero h2 {
+        font-weight: 800;
+        font-size: 28px;
+        margin: 10px 0;
+    }
+
+    .cv-stat {
+        background: #fff;
+        border: 1px solid #e2e8e5;
+        border-radius: 17px;
+        padding: 22px;
+        height: 100%;
+        box-shadow: 0 5px 18px rgba(0,0,0,.035);
+    }
+
+    .cv-stat-label {
+        font-size: 13px;
+        color: #64748b;
+        margin-bottom: 10px;
+    }
+
+    .cv-stat-value {
+        font-weight: 800;
+        font-size: 25px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .cv-stat-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #ecfdf5;
+        border-radius: 12px;
+        width: 44px;
+        height: 44px;
+        font-size: 22px;
+    }
+
+    .cv-card {
+        background: white;
+        border: 1px solid #e5ebe8;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 6px 24px rgba(0,0,0,.035);
+    }
+
+    .cv-toolbar {
+        padding: 24px;
+        border-bottom: 1px solid #edf2ef;
+    }
+
+    .cv-table {
+        margin-bottom: 0;
+        white-space: nowrap;
+    }
+
+        .cv-table thead th {
+            background: #f2f7f4;
+            color: #475569;
+            padding: 16px;
+            font-size: 13px;
+            font-weight: 800;
+            border: 0;
+        }
+
+        .cv-table tbody td {
+            padding: 16px;
+            vertical-align: middle;
+            border-color: #edf2ef;
+            font-size: 14px;
+        }
+
+        .cv-table tbody tr:hover {
+            background: #f8fcf9;
+        }
+
+    .cv-number {
+        font-size: 12px;
+        font-weight: 700;
+        color: #166534;
+        direction: ltr;
+        display: inline-block;
+    }
+
+    .cv-amount {
+        font-weight: 800;
+        font-size: 16px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .cv-type {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 11px;
+        border-radius: 9px;
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+        .cv-type.receipt {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .cv-type.payment {
+            background: #fff1e6;
+            color: #c2410c;
+        }
+
+    .cv-status {
+        padding: 6px 12px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+        .cv-status.posted {
+            color: #166534;
+            background: #dcfce7;
+        }
+
+        .cv-status.reversed {
+            color: #64748b;
+            background: #e2e8f0;
+        }
+
+    .cv-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+        .cv-actions .btn {
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 7px 12px;
+        }
+
+    .cv-empty {
+        padding: 55px 20px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    @@media (max-width: 768px) {
+        .cv-hero {
+            padding: 24px;
+        }
+
+            .cv-hero h2 {
+                font-size: 23px;
+            }
+
+        .cv-stat-value {
+            font-size: 21px;
+        }
+
+        .cv-toolbar {
+            padding: 17px;
+        }
+    }
+</style>
+
+<div class="container py-4 cv-page">
+
+    <!-- Header -->
+    <div class="cv-hero mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+                <div class="cv-hero-label">
+                    DAWAJEN | FINANCIAL MANAGEMENT
+                </div>
+
+                <h2>إدارة سندات القبض والصرف</h2>
+
+                <p class="mb-0" style="color:#dcfce7;">
+                    إدارة الحركات النقدية والبنكية ومتابعة السندات
+                    والقيود المحاسبية التابعة للبركس.
+                </p>
+            </div>
+
+            <span class="badge bg-light text-success px-3 py-2 rounded-pill">
+                الإدارة المالية
+            </span>
+
+        </div>
+    </div>
+
+    <!-- Messages -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success rounded-3">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger rounded-3">
+            @TempData["Error"]
+        </div>
+    }
+
+    <!-- Statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-md-4">
+            <div class="cv-stat">
+                <div class="cv-stat-icon mb-3">📥</div>
+
+                <div class="cv-stat-label">إجمالي سندات القبض المعروضة</div>
+
+                <div class="cv-stat-value text-success">
+                    @totalReceipts.ToString("N2")
+                    <small class="fs-6">₪</small>
+                </div>
+
+                <div class="small text-muted mt-2">
+                    @receiptCount سند قبض مرحّل
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="cv-stat">
+                <div class="cv-stat-icon mb-3">📤</div>
+
+                <div class="cv-stat-label">إجمالي سندات الصرف المعروضة</div>
+
+                <div class="cv-stat-value" style="color:#c2410c;">
+                    @totalPayments.ToString("N2")
+                    <small class="fs-6">₪</small>
+                </div>
+
+                <div class="small text-muted mt-2">
+                    @paymentCount سند صرف مرحّل
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="cv-stat">
+                <div class="cv-stat-icon mb-3">📑</div>
+
+                <div class="cv-stat-label">عدد السندات المعروضة</div>
+
+                <div class="cv-stat-value">
+                    @vouchers.Count
+                </div>
+
+                <div class="small text-muted mt-2">
+                    وفق السجلات المحمّلة من النظام
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Create Buttons -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+
+        <a asp-controller="CashVouchers"
+           asp-action="Create"
+           asp-route-type="Receipt"
+           class="btn btn-success px-4 py-2 fw-bold rounded-3">
+            + سند قبض جديد
+        </a>
+
+        <a asp-controller="CashVouchers"
+           asp-action="Create"
+           asp-route-type="Payment"
+           class="btn btn-outline-success px-4 py-2 fw-bold rounded-3">
+            + سند صرف جديد
+        </a>
+
+    </div>
+
+    <!-- Vouchers Table -->
+    <div class="cv-card">
+
+        <div class="cv-toolbar">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+                <div>
+                    <h5 class="fw-bold mb-1" style="color:#14532d;">
+                        سجل السندات المالية
+                    </h5>
+                    <div class="text-muted small">
+                        البحث والتصفية ضمن السندات المعروضة
+                    </div>
+                </div>
+
+                <span class="badge bg-light text-dark border px-3 py-2">
+                    @vouchers.Count سجل
+                </span>
+            </div>
+
+            <div class="row g-2">
+
+                <div class="col-12 col-md-6">
+                    <input type="search"
+                           id="voucherSearch"
+                           class="form-control"
+                           placeholder="ابحث برقم السند أو الجهة أو الحساب..." />
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <select id="voucherTypeFilter"
+                            class="form-select">
+                        <option value="all">جميع الأنواع</option>
+                        <option value="Receipt">سندات القبض</option>
+                        <option value="Payment">سندات الصرف</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <select id="voucherStatusFilter"
+                            class="form-select">
+                        <option value="all">جميع الحالات</option>
+                        <option value="Posted">مرحّل</option>
+                        <option value="Reversed">معكوس</option>
+                    </select>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover cv-table">
+
+                <thead>
+                    <tr>
+                        <th>رقم السند</th>
+                        <th>التاريخ</th>
+                        <th>النوع</th>
+                        <th>الجهة</th>
+                        <th>الصندوق / البنك</th>
+                        <th>المبلغ</th>
+                        <th>الحالة</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+
+                <tbody id="voucherTableBody">
+
+                    @foreach (var item in vouchers)
+                    {
+                        <tr class="voucher-row"
+                            data-type="@item.Type"
+                            data-status="@item.Status">
+
+                            <td>
+                                <span class="cv-number">
+                                    @item.VoucherNumber
+                                </span>
+                            </td>
+
+                            <td>
+                                @item.VoucherDate.ToString("yyyy-MM-dd")
+                            </td>
+
+                            <td>
+                                @if (item.Type == "Receipt")
+                                {
+                                    <span class="cv-type receipt">
+                                        قبض
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="cv-type payment">
+                                        صرف
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                @(item.Party?.Name ?? "بدون جهة")
+                            </td>
+
+                            <td>
+                                @(item.MoneyAccount?.Name ?? "غير محدد")
+                            </td>
+
+                            <td>
+                                <span class="cv-amount">
+                                    @item.Amount.ToString("N2") ₪
+                                </span>
+                            </td>
+
+                            <td>
+                                @if (item.Status == "Posted")
+                                {
+                                    <span class="cv-status posted">
+                                        مرحّل
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="cv-status reversed">
+                                        معكوس
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                <div class="cv-actions">
+
+                                    <a asp-controller="CashVouchers"
+                                       asp-action="Details"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-outline-success">
+                                        التفاصيل
+                                    </a>
+
+                                    @if (item.Status == "Posted")
+                                    {
+                                        <form asp-controller="CashVouchers"
+                                              asp-action="Delete"
+                                              asp-route-id="@item.Id"
+                                              method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirm('هل أنت متأكد من حذف السند؟ سيتم إلغاء أثره المحاسبي بقيد عكسي.');">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="btn btn-outline-danger">
+                                                🗑️ حذف
+                                            </button>
+                                        </form>
+                                    }
+
+                                </div>
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+            <div id="voucherNoResults"
+                 class="cv-empty"
+                 style="display:none;">
+                لا توجد سندات تطابق البحث أو التصفية.
+            </div>
+
+            @if (!vouchers.Any())
+            {
+                <div class="cv-empty">
+                    <div class="fs-2 mb-2">📄</div>
+                    لا توجد سندات مسجلة حالياً.
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+
+        <div class="text-muted small">
+            تعرض الصفحة السندات المحمّلة من النظام، وبحد أقصى 200 سجل.
+        </div>
+
+        <a asp-controller="Dashboard"
+           asp-action="Index"
+           class="btn btn-outline-secondary rounded-3">
+            العودة للوحة التحكم
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+    (() => {
+        const search = document.getElementById("voucherSearch");
+        const typeFilter = document.getElementById("voucherTypeFilter");
+        const statusFilter = document.getElementById("voucherStatusFilter");
+        const rows = document.querySelectorAll(".voucher-row");
+        const noResults = document.getElementById("voucherNoResults");
+
+        function applyFilters() {
+            const term = (search.value || "")
+                .trim()
+                .toLocaleLowerCase();
+
+            const type = typeFilter.value;
+            const status = statusFilter.value;
+
+            let visible = 0;
+
+            rows.forEach(row => {
+                const matchesSearch =
+                    row.textContent.toLocaleLowerCase().includes(term);
+
+                const matchesType =
+                    type === "all" || row.dataset.type === type;
+
+                const matchesStatus =
+                    status === "all" || row.dataset.status === status;
+
+                const show =
+                    matchesSearch && matchesType && matchesStatus;
+
+                row.style.display = show ? "" : "none";
+
+                if (show) visible++;
+            });
+
+            if (noResults) {
+                noResults.style.display =
+                    rows.length > 0 && visible === 0
+                        ? "block"
+                        : "none";
+            }
+        }
+
+        search.addEventListener("input", applyFilters);
+        typeFilter.addEventListener("change", applyFilters);
+        statusFilter.addEventListener("change", applyFilters);
+    })();
+</script>

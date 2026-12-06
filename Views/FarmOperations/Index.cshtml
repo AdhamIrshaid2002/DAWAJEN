@@ -1,0 +1,22 @@
+@model List<Dawajen.Models.FarmStockItem>
+@{ ViewData["Title"]="المخزون والمستودع"; }
+<div class="container py-4" dir="rtl">
+ <div class="rounded-4 text-white p-4 mb-4" style="background:linear-gradient(110deg,#103b2b,#187548)">
+  <h2 class="fw-bold">المخزون والمستودع</h2><p class="mb-3">الأعلاف والأدوية والصيصان والمستلزمات — لكل بركس مخزونه المستقل</p>
+  <a asp-action="Item" class="btn btn-light">+ صنف جديد</a>
+  <a asp-action="Movement" class="btn btn-outline-light">+ حركة مخزون</a>
+  <a asp-action="Movements" class="btn btn-outline-light">سجل الحركات</a>
+ </div>
+ @if(TempData["Success"]!=null){<div class="alert alert-success">@TempData["Success"]</div>}
+ @if(TempData["Error"]!=null){<div class="alert alert-danger">@TempData["Error"]</div>}
+ <div class="alert alert-info">الكميات هنا سجل تشغيلي. إدخال مخزون أو استهلاكه لا ينشئ قيوداً محاسبية إضافية.</div>
+ <div class="table-responsive bg-white border rounded-4 p-3"><table class="table table-hover align-middle">
+  <thead><tr><th>الرمز</th><th>الصنف</th><th>الفئة</th><th>الكمية</th><th>الحد الأدنى</th><th>متوسط التكلفة</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+  <tbody>@foreach(var x in Model){<tr>
+   <td>@x.Code</td><td>@x.Name</td><td>@x.Category</td><td>@x.QuantityOnHand.ToString("N3") @x.Unit</td>
+   <td>@x.MinimumQuantity.ToString("N3")</td><td>@x.AverageUnitCost.ToString("N4") ₪</td>
+   <td>@if(x.QuantityOnHand<=x.MinimumQuantity){<span class="badge bg-warning text-dark">منخفض</span>}else{<span class="badge bg-success">متوفر</span>}</td>
+   <td><a class="btn btn-sm btn-outline-success" asp-action="Item" asp-route-id="@x.Id">تعديل</a>
+    <form class="d-inline" asp-action="DeleteItem" asp-route-id="@x.Id" method="post" onsubmit="return confirm('حذف الصنف الفارغ؟')">@Html.AntiForgeryToken()<button class="btn btn-sm btn-outline-danger">حذف</button></form></td>
+  </tr>}</tbody></table></div>
+</div>

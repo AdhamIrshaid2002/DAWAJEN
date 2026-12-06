@@ -1,0 +1,162 @@
+﻿@model Dawajen.Models.AccountingAccount
+
+@{
+    ViewData["Title"] = "تفاصيل الحساب";
+
+    string accountType = Model.AccountType switch
+    {
+        "Asset" => "أصول",
+        "Liability" => "التزامات",
+        "Equity" => "حقوق ملكية",
+        "Revenue" => "إيرادات",
+        "Cost" => "تكاليف",
+        "Expense" => "مصاريف",
+        _ => Model.AccountType
+    };
+}
+
+<style>
+    .account-details {
+        direction: rtl;
+    }
+
+    .details-header {
+        background: linear-gradient(130deg, #14532d, #15803d);
+        border-radius: 20px;
+        padding: 30px;
+        color: white;
+    }
+
+    .details-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 17px;
+        padding: 24px;
+        background: white;
+        height: 100%;
+    }
+
+    .details-label {
+        color: #64748b;
+        margin-bottom: 9px;
+        font-size: 14px;
+    }
+
+    .details-value {
+        font-size: 21px;
+        font-weight: 800;
+        color: #14532d;
+    }
+
+    .details-empty {
+        border: 1px dashed #cbd5e1;
+        border-radius: 16px;
+        padding: 35px;
+        background: #f8fafc;
+        text-align: center;
+    }
+</style>
+
+<div class="container py-4 account-details">
+
+    <div class="details-header mb-4">
+
+        <div class="small mb-2"
+             style="color:#bbf7d0;">
+            DAWAJEN | DETAILS
+        </div>
+
+        <h2 class="fw-bold">
+            @Model.Name
+        </h2>
+
+        <p class="mb-1">
+            رقم الحساب:
+            <strong>@Model.Code</strong>
+        </p>
+
+        <p class="mb-0">
+            البركس: @ViewBag.BarnName
+        </p>
+
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="details-card">
+                <div class="details-label">
+                    نوع الحساب
+                </div>
+
+                <div class="details-value">
+                    @accountType
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="details-card">
+                <div class="details-label">
+                    الحساب الأب
+                </div>
+
+                <div class="details-value">
+                    @(Model.Parent?.Name ?? "حساب رئيسي")
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="details-card">
+                <div class="details-label">
+                    حالة الحساب
+                </div>
+
+                <div class="details-value">
+                    @(Model.IsActive ? "نشط" : "موقوف")
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="details-card mb-4">
+
+        <h4 class="fw-bold text-success mb-3">
+            كشف حركات الحساب
+        </h4>
+
+        <div class="details-empty">
+            <div class="mb-3" style="font-size:38px;">
+                📊
+            </div>
+
+            <h5 class="fw-bold">
+                لا تتوفر حركات محاسبية بعد
+            </h5>
+
+            <p class="text-muted mb-0">
+                سيتم عرض الحركات المدينة والدائنة
+                ورصيد الحساب بعد برمجة القيود اليومية
+                ودفتر الأستاذ.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+
+        <a asp-action="Index"
+           asp-route-parentId="@Model.ParentId"
+           class="btn btn-success">
+            → الرجوع للحساب الأب
+        </a>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            شجرة الحسابات
+        </a>
+
+    </div>
+
+</div>

@@ -1,0 +1,333 @@
+﻿@model List<Dawajen.Models.JournalEntry>
+
+@{
+    ViewData["Title"] = "دفتر القيود اليومية";
+    var entries = Model ?? new List<Dawajen.Models.JournalEntry>();
+    var drafts = entries.Count(e => e.Status == "Draft");
+    var posted = entries.Count(e => e.Status == "Posted");
+    decimal postedDebits = entries.Where(e => e.Status == "Posted")
+        .Sum(e => e.Lines.Sum(l => l.Debit));
+}
+
+<style>
+    .je-page {
+        direction: rtl;
+        color: #173029;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    .je-hero {
+        background: linear-gradient(120deg, #102b22, #166534 70%, #19864b);
+        color: white;
+        padding: 32px;
+        border-radius: 22px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .je-hero::after {
+            content: "";
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.06);
+            left: -80px;
+            top: -100px;
+            pointer-events: none;
+        }
+
+    .je-kicker {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .09em;
+        color: #bbf7d0;
+    }
+
+    .je-hero h2 {
+        font-size: 28px;
+        font-weight: 800;
+        margin: 12px 0;
+    }
+
+    .je-stat {
+        background: white;
+        border: 1px solid #e1eae4;
+        border-radius: 18px;
+        padding: 22px;
+        height: 100%;
+        box-shadow: 0 5px 18px rgba(0,0,0,.035);
+    }
+
+    .je-stat-label {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .je-stat-value {
+        font-weight: 800;
+        font-size: 26px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .je-table-card {
+        background: white;
+        border: 1px solid #e1eae4;
+        border-radius: 19px;
+        overflow: hidden;
+        box-shadow: 0 6px 20px rgba(0,0,0,.04);
+    }
+
+    .je-toolbar {
+        padding: 23px;
+        border-bottom: 1px solid #eaf0eb;
+    }
+
+    .je-table {
+        margin: 0;
+    }
+
+        .je-table thead th {
+            background: #f2f7f4;
+            color: #46564d;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 16px;
+            border: 0;
+            white-space: nowrap;
+        }
+
+        .je-table tbody td {
+            vertical-align: middle;
+            padding: 15px 16px;
+            font-size: 14px;
+            border-color: #edf2ee;
+        }
+
+        .je-table tbody tr:hover {
+            background: #f8fbf9;
+        }
+
+    .je-number {
+        color: #166534;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .je-amount {
+        font-variant-numeric: tabular-nums;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .je-description {
+        min-width: 160px;
+        max-width: 350px;
+        overflow-wrap: anywhere;
+    }
+
+    .je-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        align-items: center;
+    }
+
+        .je-actions .btn {
+            font-weight: 700;
+            font-size: 12px;
+            border-radius: 9px;
+            padding: 7px 12px;
+            white-space: nowrap;
+        }
+
+    .je-empty {
+        text-align: center;
+        color: #64748b;
+        padding: 45px 20px;
+    }
+
+    .je-note {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    @@media (max-width: 768px) {
+        .je-hero {
+            padding: 23px;
+        }
+
+            .je-hero h2 {
+                font-size: 23px;
+            }
+
+        .je-stat-value {
+            font-size: 22px;
+        }
+
+        .je-toolbar {
+            padding: 17px;
+        }
+    }
+</style>
+
+<div class="container py-4 je-page">
+    <div class="je-hero mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="je-kicker">DAWAJEN | GENERAL LEDGER</div>
+                <h2>دفتر القيود اليومية</h2>
+                <p class="mb-0" style="color:#dcfce7;">إدارة المسودات والقيود المرحلة، ومراجعة الحركات المحاسبية الخاصة بالبركس.</p>
+            </div>
+            <a asp-controller="JournalEntries" asp-action="Create" class="btn btn-light text-success fw-bold px-4 py-2 rounded-3">+ قيد يومي جديد</a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success rounded-3" role="status">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger rounded-3" role="alert">@TempData["Error"]</div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="je-stat">
+                <div class="je-stat-label">إجمالي القيود المعروضة</div>
+                <div class="je-stat-value">@entries.Count</div>
+                <div class="je-note mt-2">القيود المتاحة في السجل الحالي</div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="je-stat">
+                <div class="je-stat-label">القيود المرحلة</div>
+                <div class="je-stat-value text-success">@posted</div>
+                <div class="je-note mt-2">قيود اعتمدت في دفتر الأستاذ</div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="je-stat">
+                <div class="je-stat-label">القيود المسودة</div>
+                <div class="je-stat-value" style="color:#b45309;">@drafts</div>
+                <div class="je-note mt-2">بانتظار المراجعة والترحيل</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="je-table-card">
+        <div class="je-toolbar">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+                <div>
+                    <h5 class="fw-bold mb-1" style="color:#14532d;">سجل القيود المحاسبية</h5>
+                    <p class="small text-muted mb-0">بحث وتصفية في القيود المحمّلة</p>
+                </div>
+                <span class="badge bg-light text-dark border px-3 py-2">@entries.Count قيد</span>
+            </div>
+            <div class="row g-2">
+                <div class="col-12 col-md-8">
+                    <label class="visually-hidden" for="entrySearch">البحث في القيود</label>
+                    <input type="search" id="entrySearch" class="form-control" placeholder="ابحث برقم القيد أو التاريخ أو البيان..." />
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="visually-hidden" for="entryStatus">حالة القيد</label>
+                    <select class="form-select" id="entryStatus">
+                        <option value="all">جميع الحالات</option>
+                        <option value="Draft">مسودة</option>
+                        <option value="Posted">مرحّل</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover je-table">
+                <thead>
+                    <tr>
+                        <th>رقم القيد</th>
+                        <th>التاريخ</th>
+                        <th>البيان</th>
+                        <th>إجمالي المدين (₪)</th>
+                        <th>الحالة</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in entries)
+                    {
+                        <tr class="je-row" data-status="@entry.Status">
+                            <td><span class="je-number">#@entry.Id</span></td>
+                            <td class="text-nowrap">@entry.EntryDate.ToString("yyyy-MM-dd")</td>
+                            <td class="je-description">@entry.Description</td>
+                            <td><span class="je-amount">@entry.Lines.Sum(x => x.Debit).ToString("N2")</span></td>
+                            <td>
+                                @if (entry.Status == "Posted")
+                                {
+                                    <span class="badge bg-success rounded-pill px-3 py-2">مرحّل</span>
+                                }
+                                else if (entry.Status == "Draft")
+                                {
+                                    <span class="badge bg-warning text-dark rounded-pill px-3 py-2">مسودة</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary rounded-pill px-3 py-2">@entry.Status</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="je-actions">
+                                    <a asp-controller="JournalEntries" asp-action="Details" asp-route-id="@entry.Id"
+                                       class="btn btn-outline-success">عرض القيد</a>
+                                    @if (entry.Status == "Draft" || entry.Status == "Posted")
+                                    {
+                                        <form asp-controller="JournalEntries" asp-action="Delete" asp-route-id="@entry.Id"
+                                              method="post" class="d-inline"
+                                              onsubmit="return confirm('هل أنت متأكد من حذف القيد رقم @entry.Id؟ @(entry.Status == "Posted" ? "القيد المرحّل سيتم إلغاء أثره المالي بقيد عكسي، إذا كان مسموحاً بعكسه." : "سيتم إخفاء المسودة من السجل.")');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-danger">حذف</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div id="entryNoMatch" class="je-empty" style="display:none;">لا توجد قيود تطابق البحث أو التصفية.</div>
+        @if (!entries.Any())
+        {
+            <div class="je-empty">لا توجد قيود يومية مسجلة حالياً. يمكنك إنشاء قيد جديد من الزر أعلى الصفحة.</div>
+        }
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-3">
+        <span class="je-note">حذف القيد المرحّل يعني عكس أثره المحاسبي، وليس محو القيد من دفتر الأستاذ.</span>
+        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary rounded-3">العودة للوحة التحكم</a>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const search = document.getElementById('entrySearch');
+        const status = document.getElementById('entryStatus');
+        const rows = Array.from(document.querySelectorAll('.je-row'));
+        const empty = document.getElementById('entryNoMatch');
+        function filterRows() {
+            const query = (search.value || '').trim().toLocaleLowerCase();
+            const selected = status.value;
+            let count = 0;
+            rows.forEach(row => {
+                const match = row.textContent.toLocaleLowerCase().includes(query)
+                    && (selected === 'all' || row.dataset.status === selected);
+                row.style.display = match ? '' : 'none';
+                if (match) count++;
+            });
+            empty.style.display = rows.length > 0 && count === 0 ? 'block' : 'none';
+        }
+        search.addEventListener('input', filterRows);
+        status.addEventListener('change', filterRows);
+    })();
+</script>

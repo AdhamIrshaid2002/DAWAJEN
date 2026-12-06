@@ -1,0 +1,717 @@
+@model Dawajen.ViewModels.CycleDetailsViewModel
+
+@{
+    ViewData["Title"] = "تفاصيل دورة التربية";
+
+    bool active = Model.Cycle.Status == "Active";
+
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    var endDate = Model.Cycle.EndDate ?? today;
+
+    int elapsedDays = Math.Max(
+        0,
+        endDate.DayNumber - Model.Cycle.StartDate.DayNumber
+    );
+
+    int cycleDay = elapsedDays + 1;
+
+    decimal mortalityRate = Model.MortalityPercentage;
+
+    decimal survivalRate = Model.Cycle.InitialChickCount > 0
+        ? Math.Round(
+            Model.Remaining * 100m /
+            Model.Cycle.InitialChickCount, 2)
+        : 0;
+}
+
+<style>
+    .cycle-page {
+        direction: rtl;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    .cycle-header {
+        background: linear-gradient(135deg, #17663e, #0c402b);
+        color: white;
+        border-radius: 18px;
+        padding: 28px;
+        margin-bottom: 24px;
+    }
+
+        .cycle-header h2 {
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .cycle-header .cycle-subtitle {
+            color: #dbf4e3;
+            font-size: 14px;
+        }
+
+    .status-pill {
+        padding: 8px 15px;
+        border-radius: 50px;
+        font-size: 13px;
+        font-weight: 700;
+        display: inline-block;
+    }
+
+    .status-active {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-completed {
+        background: #e2e8f0;
+        color: #334155;
+    }
+
+    .cycle-age-card {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 18px;
+        padding: 28px;
+        text-align: center;
+        margin-bottom: 24px;
+    }
+
+    .cycle-age-number {
+        font-size: 66px;
+        font-weight: 800;
+        color: #15803d;
+        line-height: 1.2;
+    }
+
+    .cycle-age-card .age-label {
+        color: #475569;
+        font-size: 17px;
+        font-weight: 600;
+    }
+
+    .cycle-stat {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 22px;
+        height: 100%;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.035);
+    }
+
+    .cycle-stat-label {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 10px;
+        font-weight: 600;
+    }
+
+    .cycle-stat-value {
+        font-size: 30px;
+        font-weight: 800;
+        margin-bottom: 0;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .cycle-section {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 18px;
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.035);
+    }
+
+    .cycle-section-title {
+        font-size: 20px;
+        font-weight: 800;
+        margin-bottom: 20px;
+        color: #14532d;
+    }
+
+    .cycle-input {
+        min-height: 44px;
+        border-radius: 10px;
+    }
+
+    .cycle-btn {
+        border-radius: 10px;
+        padding: 10px 20px;
+        font-weight: 700;
+    }
+
+    .cycle-table th {
+        background: #f1f5f9;
+        color: #334155;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .cycle-table td {
+        vertical-align: middle;
+    }
+
+    .cycle-empty {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 25px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    .cycle-progress {
+        height: 12px;
+        border-radius: 20px;
+        overflow: hidden;
+        background: #e2e8f0;
+    }
+
+        .cycle-progress .progress-bar {
+            background: #16a34a;
+        }
+
+    @@media (max-width: 768px) {
+        .cycle-header {
+            padding: 20px;
+        }
+
+        .cycle-age-number {
+            font-size: 48px;
+        }
+
+        .cycle-stat-value {
+            font-size: 25px;
+        }
+
+        .cycle-section {
+            padding: 16px;
+        }
+    }
+</style>
+
+<div class="container mt-4 mb-5 cycle-page">
+
+    <!-- ================= HEADER ================= -->
+
+    <div class="cycle-header">
+
+        <div class="d-flex justify-content-between
+            align-items-start flex-wrap gap-3">
+
+            <div>
+                <div class="mb-2 small">
+                    DAWAJEN | إدارة دورات التربية
+                </div>
+
+                <h2>@Model.Cycle.CycleName</h2>
+
+                <div class="cycle-subtitle">
+                    البركس:
+                    <strong>@ViewBag.BarnName</strong>
+                </div>
+
+                <div class="cycle-subtitle mt-2">
+                    تاريخ بداية الدورة:
+                    @Model.Cycle.StartDate.ToString("yyyy-MM-dd")
+                </div>
+
+                @if (Model.Cycle.EndDate.HasValue)
+                {
+                    <div class="cycle-subtitle mt-2">
+                        تاريخ انتهاء الدورة:
+                        @Model.Cycle.EndDate.Value.ToString("yyyy-MM-dd")
+                    </div>
+                }
+            </div>
+
+            <span class="status-pill
+                @(active ? "status-active" : "status-completed")">
+                @(active ? "دورة نشطة" : "دورة منتهية")
+            </span>
+
+        </div>
+    </div>
+
+    <!-- ================= MESSAGES ================= -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success rounded-3">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger rounded-3">
+            @TempData["Error"]
+        </div>
+    }
+
+    <!-- ================= AGE ================= -->
+
+    <div class="cycle-age-card">
+
+        <div class="age-label mb-2">
+            @(active ? "عمر الدورة الحالي" : "مدة الدورة عند الانتهاء")
+        </div>
+
+        <div class="cycle-age-number">
+            @cycleDay
+        </div>
+
+        <div class="fw-bold text-success fs-5">
+            يوم
+        </div>
+
+        <div class="text-muted mt-3">
+            @(active
+                ? "يتم حساب عمر الدورة تلقائياً حسب تاريخ البداية"
+                : "تم إيقاف العداد عند إنهاء الدورة")
+        </div>
+
+    </div>
+
+    <!-- ================= STATISTICS ================= -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="cycle-stat">
+                <div class="cycle-stat-label">
+                    الصيصان المستلمة
+                </div>
+
+                <div class="cycle-stat-value text-primary">
+                    @Model.Cycle.InitialChickCount.ToString("N0")
+                </div>
+
+                <small class="text-muted">
+                    العدد عند بداية الدورة
+                </small>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="cycle-stat">
+                <div class="cycle-stat-label">
+                    مجموع النافق
+                </div>
+
+                <div class="cycle-stat-value text-danger">
+                    @Model.TotalDead.ToString("N0")
+                </div>
+
+                <small class="text-muted">
+                    جميع سجلات النفوق
+                </small>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="cycle-stat">
+                <div class="cycle-stat-label">
+                    المتبقي قبل المبيعات
+                </div>
+
+                <div class="cycle-stat-value text-success">
+                    @Model.Remaining.ToString("N0")
+                </div>
+
+                <small class="text-muted">
+                    المستلمة ناقص النافق
+                </small>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="cycle-stat">
+                <div class="cycle-stat-label">
+                    نسبة النفوق
+                </div>
+
+                <div class="cycle-stat-value text-warning">
+                    @mortalityRate.ToString("N2")%
+                </div>
+
+                <small class="text-muted">
+                    من إجمالي الصيصان
+                </small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= SURVIVAL ================= -->
+
+    <div class="cycle-section">
+
+        <div class="cycle-section-title">
+            ملخص حالة القطيع
+        </div>
+
+        <div class="d-flex justify-content-between
+            align-items-center mb-2">
+
+            <span>نسبة البقاء قبل المبيعات</span>
+
+            <strong class="text-success">
+                @survivalRate.ToString("N2")%
+            </strong>
+        </div>
+
+        <div class="progress cycle-progress">
+            <div class="progress-bar"
+                 role="progressbar"
+                 style="width: @(Math.Clamp(survivalRate, 0m, 100m).ToString(System.Globalization.CultureInfo.InvariantCulture))%"
+                 aria-valuenow="@survivalRate.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                 aria-valuemin="0"
+                 aria-valuemax="100">
+            </div>
+        </div>
+
+        <p class="small text-muted mt-3 mb-0">
+            النسبة محسوبة من عدد الصيصان المستلمة
+            بعد خصم النافق المسجل.
+            ولا تشمل المبيعات حالياً.
+        </p>
+
+    </div>
+
+    <!-- ================= ADD MORTALITY ================= -->
+    @if (active)
+    {
+        <div class="cycle-section">
+
+            <h4 class="cycle-section-title">
+                تسجيل النافق اليومي
+            </h4>
+
+            <form asp-controller="ProductionCycles"
+                  asp-action="AddMortality"
+                  asp-route-cycleId="@Model.Cycle.Id"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+
+                        <label class="form-label fw-semibold">
+                            تاريخ التسجيل
+                        </label>
+
+                        <!-- اختيار التاريخ من قوائم واضحة بدل تقويم المتصفح -->
+                        <input type="hidden" name="RecordDate" id="mortalityRecordDate"
+                               value="@today.ToString("yyyy-MM-dd")" />
+                        <div class="row g-2" id="mortalityDateSelectors"
+                             data-start="@Model.Cycle.StartDate.ToString("yyyy-MM-dd")"
+                             data-today="@today.ToString("yyyy-MM-dd")">
+                            <div class="col-4">
+                                <label for="mortalityDay" class="form-label small">اليوم</label>
+                                <select id="mortalityDay" class="form-select cycle-input" aria-label="اليوم"></select>
+                            </div>
+                            <div class="col-4">
+                                <label for="mortalityMonth" class="form-label small">الشهر</label>
+                                <select id="mortalityMonth" class="form-select cycle-input" aria-label="الشهر">
+                                    @for (int m = 1; m <= 12; m++)
+                                    {
+                                        <option value="@m" selected="@(m == today.Month)">@m.ToString("00")</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-4">
+                                <label for="mortalityYear" class="form-label small">السنة</label>
+                                <select id="mortalityYear" class="form-select cycle-input" aria-label="السنة">
+                                    @for (int y = Model.Cycle.StartDate.Year; y <= today.Year; y++)
+                                    {
+                                        <option value="@y" selected="@(y == today.Year)">@y</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <small id="mortalityDateError" class="text-danger d-none" role="alert"></small>
+                        <small class="text-muted d-block mt-1">اختر تاريخاً من بداية الدورة وحتى اليوم.</small>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label class="form-label fw-semibold">
+                            عدد الصيصان النافقة
+                        </label>
+
+                        <input name="DeadCount"
+                               type="number"
+                               min="1"
+                               max="@Model.Remaining"
+                               required
+                               class="form-control cycle-input"
+                               placeholder="أدخل العدد" />
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label class="form-label fw-semibold">
+                            ملاحظات
+                        </label>
+
+                        <input name="Notes"
+                               type="text"
+                               maxlength="1000"
+                               class="form-control cycle-input"
+                               placeholder="ملاحظات اختيارية" />
+
+                    </div>
+
+                    <div class="col-12">
+
+                        <button type="submit"
+                                class="btn btn-success cycle-btn"
+                            @(Model.Remaining <= 0 ? "disabled" : "")>
+                            حفظ سجل النافق
+                        </button>
+
+                    </div>
+
+                </div>
+            </form>
+
+        </div>
+    }
+
+    <!-- ================= DAILY CONSUMPTION ================= -->
+    <div class="cycle-section">
+        <h4 class="cycle-section-title">الاستهلاك اليومي — العلف والأدوية والمستلزمات</h4>
+        <p class="text-muted">سجّل الكميات التي استُهلكت فعلياً من المخزون، وتابع تكلفتها ضمن دورة التربية.</p>
+        <div class="d-flex gap-2 flex-wrap">
+            @if (active)
+            {
+                <a asp-controller="DailyConsumption" asp-action="Create" asp-route-cycleId="@Model.Cycle.Id" class="btn btn-primary cycle-btn">+ تسجيل استهلاك اليوم</a>
+            }
+            <a asp-controller="DailyConsumption" asp-action="History" asp-route-cycleId="@Model.Cycle.Id" class="btn btn-outline-secondary cycle-btn">عرض سجل الاستهلاك</a>
+            <a asp-controller="FarmOperations" asp-action="Index" class="btn btn-outline-secondary cycle-btn">إدارة أصناف المخزون</a>
+        </div>
+    </div>
+
+    <!-- ================= HISTORY ================= -->
+
+    <div class="cycle-section">
+
+        <div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-2 mb-3">
+
+            <h4 class="cycle-section-title mb-0">
+                سجل النافق اليومي
+            </h4>
+
+            <span class="badge bg-light text-dark border">
+                عدد السجلات: @Model.Records.Count
+            </span>
+
+        </div>
+
+        @if (Model.Records.Any())
+        {
+            <div class="table-responsive">
+
+                <table class="table table-hover
+                    cycle-table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>التاريخ</th>
+                            <th>عمر الدورة</th>
+                            <th>عدد النافق</th>
+                            <th>الملاحظات</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @{
+                            int rowNumber = 0;
+                        }
+
+                        @foreach (var record in Model.Records)
+                        {
+                            rowNumber++;
+
+                            int recordDay = Math.Max(
+                                0,
+                                record.RecordDate.DayNumber -
+                                Model.Cycle.StartDate.DayNumber
+                            ) + 1;
+
+                            <tr>
+                                <td>@rowNumber</td>
+
+                                <td>
+                                    @record.RecordDate.ToString("yyyy-MM-dd")
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-info text-dark">
+                                        اليوم @recordDay
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <strong class="text-danger">
+                                        @record.DeadCount.ToString("N0")
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    @(string.IsNullOrWhiteSpace(record.Notes)
+                                        ? "—"
+                                        : record.Notes)
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                    <tfoot class="table-light">
+                        <tr>
+                            <th colspan="3">
+                                إجمالي النافق
+                            </th>
+
+                            <th class="text-danger">
+                                @Model.TotalDead.ToString("N0")
+                            </th>
+
+                            <th></th>
+                        </tr>
+                    </tfoot>
+
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="cycle-empty">
+                لا توجد سجلات نفوق لهذه الدورة حتى الآن.
+            </div>
+        }
+
+    </div>
+
+    <!-- ================= END CYCLE ================= -->
+    @if (active)
+    {
+        <div class="cycle-section">
+
+            <h4 class="cycle-section-title text-danger">
+                إنهاء دورة التربية
+            </h4>
+
+            <p class="text-muted">
+                عند إنهاء الدورة سيتم حفظ تاريخ النهاية
+                وإيقاف إضافة سجلات النفوق الجديدة.
+                وستظل جميع بيانات الدورة متاحة للعرض.
+            </p>
+
+            <form asp-controller="ProductionCycles"
+                  asp-action="Complete"
+                  asp-route-id="@Model.Cycle.Id"
+                  method="post"
+                  onsubmit="return confirm('هل أنت متأكد من إنهاء دورة التربية؟');">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit"
+                        class="btn btn-danger cycle-btn">
+                    إنهاء الدورة
+                </button>
+
+            </form>
+
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-secondary rounded-3">
+            تم إنهاء هذه الدورة بتاريخ
+            @Model.Cycle.EndDate?.ToString("yyyy-MM-dd").
+            يمكنك الاطلاع على سجلاتها السابقة.
+        </div>
+    }
+
+    <!-- ================= NAVIGATION ================= -->
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+
+        <a asp-controller="ProductionCycles"
+           asp-action="Index"
+           class="btn btn-outline-secondary cycle-btn">
+            العودة إلى الدورات
+        </a>
+
+        <a asp-controller="Dashboard"
+           asp-action="Index"
+           class="btn btn-outline-success cycle-btn">
+            لوحة التحكم
+        </a>
+
+    </div>
+
+<script>
+(() => {
+    const container = document.getElementById('mortalityDateSelectors');
+    if (!container) return;
+    const day = document.getElementById('mortalityDay');
+    const month = document.getElementById('mortalityMonth');
+    const year = document.getElementById('mortalityYear');
+    const hidden = document.getElementById('mortalityRecordDate');
+    const error = document.getElementById('mortalityDateError');
+    const form = container.closest('form');
+    const start = container.dataset.start;
+    const today = container.dataset.today;
+    const pad = n => String(n).padStart(2, '0');
+    const initialDay = Number(today.slice(8, 10));
+
+    function syncDate() {
+        const y = Number(year.value), m = Number(month.value);
+        const previousDay = Number(day.value) || initialDay;
+        const maxDay = new Date(y, m, 0).getDate();
+        day.replaceChildren();
+        for (let d = 1; d <= maxDay; d++) {
+            const option = new Option(pad(d), String(d), false, d === Math.min(previousDay, maxDay));
+            day.add(option);
+        }
+        const selected = `${year.value}-${pad(m)}-${pad(Number(day.value))}`;
+        const valid = selected >= start && selected <= today;
+        hidden.value = valid ? selected : '';
+        error.textContent = valid ? '' : 'التاريخ يجب أن يكون بين بداية الدورة واليوم.';
+        error.classList.toggle('d-none', valid);
+        return valid;
+    }
+    year.addEventListener('change', syncDate);
+    month.addEventListener('change', syncDate);
+    // تغيير اليوم لا يحتاج إعادة بناء الخيارات
+    day.addEventListener('change', () => {
+        const selected = `${year.value}-${pad(Number(month.value))}-${pad(Number(day.value))}`;
+        const valid = selected >= start && selected <= today;
+        hidden.value = valid ? selected : '';
+        error.textContent = valid ? '' : 'التاريخ يجب أن يكون بين بداية الدورة واليوم.';
+        error.classList.toggle('d-none', valid);
+    });
+    form.addEventListener('submit', e => {
+        const selected = `${year.value}-${pad(Number(month.value))}-${pad(Number(day.value))}`;
+        if (selected < start || selected > today) {
+            e.preventDefault();
+            error.textContent = 'اختر تاريخاً صحيحاً ضمن فترة الدورة.';
+            error.classList.remove('d-none');
+            day.focus();
+        } else {
+            hidden.value = selected;
+        }
+    });
+    syncDate();
+})();
+</script>
+
+</div>

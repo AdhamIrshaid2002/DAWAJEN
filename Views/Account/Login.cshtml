@@ -1,0 +1,167 @@
+@model Dawajen.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "تسجيل الدخول - DAWAJEN";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#102d39" />
+    <title>@ViewData["Title"]</title>
+    <link rel="icon" href="~/favicon.png" />
+    <style>
+        :root{--navy:#112b3b;--navy-deep:#091b2a;--teal:#164d50;--gold:#c69848;--gold-bright:#eccb85;--cream:#eaf3f1;--cream-card:#f3f8f6;--ink:#1c3440;--muted:#64747d;--line:#dfd9cc}
+        *,*::before,*::after{box-sizing:border-box}
+        html{min-height:100%;background:var(--cream)}
+        body{margin:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:var(--ink);min-height:100vh;background:var(--cream)}
+        a{color:inherit}
+        .login-shell{min-height:100vh;display:grid;grid-template-columns:minmax(365px,44%) minmax(0,56%);direction:rtl}
+        .login-side{display:flex;justify-content:center;align-items:center;padding:50px clamp(20px,5.3vw,90px);background:radial-gradient(circle at 14% 12%,#f7fbf9 0,transparent 45%),linear-gradient(145deg,#eaf5f2,#dcece9)}
+        .login-card{width:100%;max-width:455px;animation:fadeUp .55s ease both}
+        .compact-brand{display:flex;align-items:center;gap:12px;margin-bottom:35px}
+        .compact-brand img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 4px 6px #102b3920)}
+        .brand-text strong{display:block;font-size:27px;font-weight:900;letter-spacing:1.5px;color:var(--navy);line-height:1.1;direction:ltr;text-align:right}
+        .brand-text small{display:block;color:#816536;font-weight:700;font-size:12px;margin-top:6px}
+        .eyebrow{font-size:12px;font-weight:800;color:#946c30;letter-spacing:.3px;margin-bottom:9px}
+        h1{font-size:clamp(26px,3vw,35px);line-height:1.32;letter-spacing:-.5px;margin:0 0 11px;color:var(--navy-deep);font-weight:850}
+        .intro{color:var(--muted);font-size:14px;line-height:1.95;margin:0 0 28px}
+        .form-label{font-weight:750;display:block;margin-bottom:9px;font-size:13px;color:#273f49}
+        .field{margin-bottom:21px}
+        .control-wrap{position:relative}
+        .input{display:block;width:100%;min-height:55px;border:1px solid #c7dad6;border-radius:13px;background:var(--cream-card);color:var(--ink);padding:12px 15px;font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s,background .2s;direction:ltr;text-align:right}
+        .input:focus{border-color:var(--gold);box-shadow:0 0 0 4px #c6984826;background:#fbfefc}
+        .input::placeholder{color:#919b9b}
+        .password-input{padding-left:82px}
+        .password-toggle{position:absolute;left:8px;top:50%;transform:translateY(-50%);height:38px;border:1px solid #e3d8bf;border-radius:9px;background:#f8f0df;color:var(--navy);font-family:inherit;font-weight:700;font-size:12px;padding:0 13px;cursor:pointer}
+        .password-toggle:hover{background:#efe2c5}
+        .form-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+        .remember{display:flex;align-items:center;gap:8px;color:#50616b;font-size:13px;cursor:pointer}
+        .remember input{width:17px;height:17px;accent-color:var(--navy);cursor:pointer}
+        .secure-tip{font-size:12px;color:#8b795a}
+        .submit{width:100%;min-height:55px;background:linear-gradient(110deg,var(--navy),#1b4d57);color:white;border:1px solid #163847;border-radius:12px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 9px 22px #14354520;transition:transform .2s,box-shadow .2s,background .2s}
+        .submit:hover{transform:translateY(-2px);box-shadow:0 13px 26px #14354533;background:linear-gradient(110deg,#173c50,#256272)}
+        .submit:focus-visible,.password-toggle:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+        .submit:disabled{opacity:.7;cursor:wait;transform:none}
+        .submit .arrow{font-size:22px;color:var(--gold-bright);line-height:1}
+        .validation{color:#ad3636;font-size:12px;display:block;margin-top:7px}
+        .validation-summary{color:#a52d2d;font-size:13px;line-height:1.8;margin-bottom:15px}
+        .validation-summary:empty{display:none}
+        .help{border-top:1px solid #cdded9;margin-top:23px;padding-top:19px;color:#61717a;text-align:center;font-size:13px;line-height:1.8}
+        .help strong{color:var(--navy)}
+        .help-caption{font-size:12px;margin:7px 0 13px;color:#526b69;line-height:1.85}
+        .contact-actions{display:grid;grid-template-columns:1fr;gap:9px;margin:0 auto;max-width:440px}
+        .contact-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;border-radius:11px;font-size:13px;text-decoration:none;font-weight:750;border:1px solid #c4d9d3;transition:background .2s,transform .2s,box-shadow .2s}
+        .contact-btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px #163f3c18}
+        .contact-whatsapp{background:#e2f3e9;color:#176b49;border-color:#badfc9}
+        .contact-whatsapp:hover{background:#d3ebdd;color:#115b3a}
+        .contact-email{background:#f6faf8;color:#244c5c}
+        .contact-email:hover{background:#e9f4f0;color:#173f4b}
+        .contact-icon{font-size:18px;line-height:1}
+        .version{margin-top:24px;font-size:11px;color:#92948d;text-align:center;direction:ltr}
+        .visual-side{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#102d39 url('/images/dawajen-login-poultry.webp') center center / cover no-repeat;color:#fff;padding:65px clamp(25px,5vw,95px)}
+        .visual-side::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,29,40,.90),rgba(9,32,44,.60) 70%,rgba(10,39,48,.37));z-index:-1}
+        .visual-side::after{content:"";position:absolute;top:0;bottom:0;right:0;width:6px;background:linear-gradient(var(--gold-bright),#af7e35,var(--gold-bright))}
+        .visual-content{width:100%;max-width:650px;position:relative;z-index:2}
+        .visual-kicker{display:inline-flex;align-items:center;gap:8px;border:1px solid #d9ae6266;background:#e3be7820;color:#efcf8d;border-radius:100px;padding:9px 16px;font-size:12px;font-weight:800;margin-bottom:28px}
+        .visual-heading{font-size:clamp(32px,4.6vw,60px);line-height:1.26;letter-spacing:-1px;font-weight:900;margin:0 0 20px}
+        .visual-heading span{color:#f0c675}
+        .visual-desc{color:#c7d7d8;line-height:2.1;font-size:clamp(14px,1.25vw,17px);max-width:560px;margin:0 0 32px}
+        .visual-feature-list{display:flex;flex-wrap:wrap;gap:10px;max-width:600px}
+        .visual-feature{display:flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid #d5e5df24;background:#ffffff0a;border-radius:11px;font-weight:700;font-size:12px;color:#f3f2ea}
+        .visual-feature b{color:var(--gold-bright);font-size:18px}
+        .farm-art{position:absolute;left:-3%;bottom:-30px;width:min(93%,820px);height:auto;opacity:.36;pointer-events:none;z-index:1}
+        .edge-line{position:absolute;right:15%;left:7%;bottom:28px;height:1px;background:linear-gradient(90deg,transparent,#e2b86699,transparent)}
+        @@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+        @@media(max-width:980px){.login-shell{grid-template-columns:1fr 1fr}.visual-side{padding:46px 25px}.login-side{padding:35px 25px}.visual-heading{font-size:36px}}
+        @@media(max-width:760px){.login-shell{display:flex;flex-direction:column}.visual-side{min-height:210px;order:0;padding:25px 24px}.visual-heading{font-size:25px;margin:0 0 8px}.visual-desc{font-size:12px;line-height:1.6;margin:0}.visual-kicker,.visual-feature-list,.farm-art{display:none}.login-side{order:1;flex:1;padding:28px 22px 45px}.compact-brand{margin-bottom:25px}.login-card{max-width:460px}}
+        @@media(prefers-reduced-motion:reduce){.login-card{animation:none}.submit,.input{transition:none}.submit:hover{transform:none}}
+    </style>
+</head>
+<body>
+<div class="login-shell">
+    <section class="login-side" aria-label="تسجيل الدخول">
+        <div class="login-card">
+            <div class="compact-brand">
+                <img src="~/images/dawajen-mark.webp" alt="شعار DAWAJEN" />
+                <div class="brand-text"><strong>DAWAJEN</strong><small>نظام إدارة مزارع دواجن اللاحم</small></div>
+            </div>
+            <div class="eyebrow">أهلاً بعودتك</div>
+            <h1>تسجيل الدخول إلى النظام</h1>
+            <p class="intro">أدخل بيانات حسابك للوصول إلى بركسك ومتابعة الإنتاج والمخزون والعمليات المالية.</p>
+
+            <form asp-controller="Account" asp-action="Login" method="post" id="loginForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+                <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+                <div class="field">
+                    <label asp-for="Email" class="form-label">البريد الإلكتروني</label>
+                    <input asp-for="Email" type="email" autocomplete="username" class="input" placeholder="name@example.com" required />
+                    <span asp-validation-for="Email" class="validation"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Password" class="form-label">كلمة المرور</label>
+                    <div class="control-wrap">
+                        <input asp-for="Password" id="loginPassword" type="password" autocomplete="current-password" class="input password-input" placeholder="أدخل كلمة المرور" required />
+                        <button type="button" class="password-toggle" id="togglePassword" aria-label="إظهار كلمة المرور" aria-pressed="false">إظهار</button>
+                    </div>
+                    <span asp-validation-for="Password" class="validation"></span>
+                </div>
+                <div class="form-row">
+                    <label class="remember"><input asp-for="RememberMe" /> تذكرني</label>
+                    <span class="secure-tip">دخول مخصص للمستخدمين المسجلين</span>
+                </div>
+                <button type="submit" class="submit" id="submitLogin"><span>الدخول إلى DAWAJEN</span><span class="arrow" aria-hidden="true">←</span></button>
+            </form>
+            <div class="help">
+                <strong>ليس لديك حساب؟</strong>
+                <p class="help-caption">تواصل مع إدارة DAWAJEN لإنشاء حساب وتحديد البركس الخاص بك.</p>
+                <div class="contact-actions">
+                    <a class="contact-btn contact-whatsapp" href="https://wa.me/972597214092?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A5%D9%86%D8%B4%D8%A7%D8%A1%20%D8%AD%D8%B3%D8%A7%D8%A8%20%D8%B9%D9%84%D9%89%20%D9%86%D8%B8%D8%A7%D9%85%20DAWAJEN%20%D9%84%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D9%85%D8%B2%D8%A7%D8%B1%D8%B9%20%D8%A7%D9%84%D8%AF%D9%88%D8%A7%D8%AC%D9%86." target="_blank" rel="noopener noreferrer" aria-label="طلب حساب عن طريق واتساب">
+                        <span class="contact-icon" aria-hidden="true">✆</span> طلب حساب عبر واتساب
+                    </a>
+                    <a class="contact-btn contact-email" href="mailto:adhmarshyd1@gmail.com?subject=%D8%B7%D9%84%D8%A8%20%D8%A5%D9%86%D8%B4%D8%A7%D8%A1%20%D8%AD%D8%B3%D8%A7%D8%A8%20DAWAJEN&body=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A5%D9%86%D8%B4%D8%A7%D8%A1%20%D8%AD%D8%B3%D8%A7%D8%A8%20%D8%B9%D9%84%D9%89%20%D9%86%D8%B8%D8%A7%D9%85%20DAWAJEN." aria-label="طلب حساب عبر البريد الإلكتروني">
+                        <span class="contact-icon" aria-hidden="true">✉</span> طلب حساب عبر البريد
+                    </a>
+                </div>
+            </div>
+            <div class="version">© @DateTime.Now.Year DAWAJEN · Poultry Farm Management</div>
+        </div>
+    </section>
+    <aside class="visual-side" aria-label="نبذة عن النظام">
+        <div class="visual-content">
+            <div class="visual-kicker">◆ منصة إدارية متكاملة</div>
+            <h2 class="visual-heading">إدارة أدق.<br /><span>قرارات أوضح.</span><br />مزرعة أكثر تنظيماً.</h2>
+            <p class="visual-desc">من أول يوم في دورة التربية حتى المبيعات والحسابات النهائية، DAWAJEN يجمع تفاصيل العمل في مكان واحد.</p>
+            <div class="visual-feature-list">
+                <div class="visual-feature"><b>◈</b> دورات التربية والنمو</div>
+                <div class="visual-feature"><b>▣</b> الفواتير والمحاسبة</div>
+                <div class="visual-feature"><b>▤</b> المخزون والمشتريات</div>
+                <div class="visual-feature"><b>⌁</b> التقارير والمراقبة</div>
+            </div>
+        </div>
+        
+        <div class="edge-line"></div>
+    </aside>
+</div>
+<script>
+(function(){
+    const password=document.getElementById('loginPassword');
+    const toggle=document.getElementById('togglePassword');
+    const form=document.getElementById('loginForm');
+    const submit=document.getElementById('submitLogin');
+    toggle.addEventListener('click',function(){
+        const show=password.type==='password';
+        password.type=show?'text':'password';
+        toggle.textContent=show?'إخفاء':'إظهار';
+        toggle.setAttribute('aria-pressed',String(show));
+        toggle.setAttribute('aria-label',show?'إخفاء كلمة المرور':'إظهار كلمة المرور');
+    });
+    form.addEventListener('submit',function(){
+        if(form.checkValidity()){submit.disabled=true;submit.querySelector('span').textContent='جارٍ تسجيل الدخول...';}
+    });
+})();
+</script>
+</body>
+</html>

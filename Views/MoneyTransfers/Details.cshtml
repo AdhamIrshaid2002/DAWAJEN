@@ -1,0 +1,126 @@
+﻿@model Dawajen.Models.MoneyTransfer
+
+@{
+    ViewData["Title"] = "تفاصيل التحويل المالي";
+}
+
+<div class="container py-4" dir="rtl">
+
+    <div class="d-flex justify-content-between
+        align-items-center mb-4">
+
+        <h2 class="fw-bold text-success">
+            📄 تفاصيل التحويل المالي
+        </h2>
+
+        <a asp-action="Index"
+           class="btn btn-outline-success">
+            العودة للسجل
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+
+            <dl class="row g-3">
+                <dt class="col-sm-4">رقم التحويل</dt>
+                <dd class="col-sm-8">@Model.Id</dd>
+
+                <dt class="col-sm-4">التاريخ</dt>
+                <dd class="col-sm-8">@Model.TransferDate</dd>
+
+                <dt class="col-sm-4">من حساب</dt>
+                <dd class="col-sm-8">
+                    @Model.FromMoneyAccount.Name
+                </dd>
+
+                <dt class="col-sm-4">إلى حساب</dt>
+                <dd class="col-sm-8">
+                    @Model.ToMoneyAccount.Name
+                </dd>
+
+                <dt class="col-sm-4">المبلغ</dt>
+                <dd class="col-sm-8 fw-bold text-success">
+                    @Model.Amount.ToString("N2")
+                </dd>
+
+                <dt class="col-sm-4">البيان</dt>
+                <dd class="col-sm-8">@Model.Description</dd>
+
+                <dt class="col-sm-4">المرجع</dt>
+                <dd class="col-sm-8">
+                    @(Model.ReferenceNumber ?? "—")
+                </dd>
+            </dl>
+
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-success text-white p-3">
+            <h5 class="mb-0 fw-bold">
+                القيد المحاسبي الناتج
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+
+            <p>
+                رقم القيد:
+                <strong>@Model.JournalEntryId</strong>
+            </p>
+
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>الحساب</th>
+                            <th>مدين</th>
+                            <th>دائن</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var line in Model.JournalEntry.Lines)
+                        {
+                            <tr>
+                                <td>
+                                    @line.AccountingAccount.Name
+                                </td>
+                                <td>@line.Debit.ToString("N2")</td>
+                                <td>@line.Credit.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+
+                    <tfoot>
+                        <tr class="fw-bold">
+                            <td>الإجمالي</td>
+                            <td>
+                                @Model.JournalEntry.Lines.Sum(
+                                    x => x.Debit).ToString("N2")
+                            </td>
+                            <td>
+                                @Model.JournalEntry.Lines.Sum(
+                                    x => x.Credit).ToString("N2")
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="alert alert-success mt-3">
+                حالة القيد:
+                @Model.JournalEntry.Status
+            </div>
+
+        </div>
+    </div>
+</div>

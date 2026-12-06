@@ -1,0 +1,58 @@
+﻿@model List<Dawajen.Models.PartyOpeningBalance>
+@{
+    ViewData["Title"] = "الأرصدة الافتتاحية للذمم";
+}
+<div class="container py-4" dir="rtl">
+    <div class="d-flex justify-content-between flex-wrap gap-2 align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-success">الأرصدة الافتتاحية للعملاء والموردين</h2>
+            <p class="text-muted mb-0">أرصدة ديون قديمة قبل بدء استخدام النظام — مستقلة عن أرصدة البنوك والصناديق.</p>
+        </div>
+        <a asp-action="Create" class="btn btn-success">+ رصيد افتتاحي جديد</a>
+    </div>
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+    <div class="alert alert-warning">تنبيه: هذه قيود مرحّلة تؤثر على دفتر الأستاذ. تأكد من أن الديون لم تُثبت سابقاً بفواتير أو قيود أخرى، ولا تعتبر صافي السندات وحده رصيداً حقيقياً للجهة.</div>
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light"><tr><th>الجهة</th><th>نوع الرصيد</th><th>التاريخ</th><th>المبلغ</th><th>البيان</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Party?.Name</td>
+                                <td>@(item.Direction == "Customer" ? "دين على العميل" : "دين للمورد")</td>
+                                <td>@item.OpeningDate.ToString("yyyy-MM-dd")</td>
+                                <td class="fw-bold">@item.Amount.ToString("N2") ₪</td>
+                                <td>@item.Description</td>
+                                <td>@(item.IsReversed ? "معكوس" : "مرحّل")</td>
+                                <td>
+                                    @if (!item.IsReversed)
+                                    {
+                                        <form asp-action="Delete" asp-route-id="@item.Id" method="post"
+                                              onsubmit="return confirm('هل تؤكد إلغاء الرصيد الافتتاحي؟ سيُنشأ قيد عكسي، ويجب مراجعة أثره على حساب الجهة.');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">إلغاء بقيد عكسي</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                @if (!Model.Any())
+                {
+                    <p class="text-muted text-center py-4">لا توجد أرصدة افتتاحية للذمم.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

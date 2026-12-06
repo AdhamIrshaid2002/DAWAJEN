@@ -1,0 +1,136 @@
+﻿@model List<Dawajen.Models.ProductionCycle>
+
+@{
+    ViewData["Title"] = "دورات التربية";
+    var hasActiveCycle = Model.Any(c => c.Status == "Active");
+}
+
+<div class="container mt-4" dir="rtl">
+
+    <div class="d-flex justify-content-between
+        align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+            <h2 class="text-success fw-bold">
+                دورات تربية الدواجن
+            </h2>
+
+            <p class="text-muted">
+                البركس: <strong>@ViewBag.BarnName</strong>
+            </p>
+        </div>
+
+        @if (!hasActiveCycle)
+        {
+            <a asp-controller="ProductionCycles"
+               asp-action="Create"
+               class="btn btn-success">
+                + بدء دورة جديدة
+            </a>
+        }
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (hasActiveCycle)
+    {
+        <div class="alert alert-info">
+            يوجد دورة تربية نشطة حالياً.
+            يجب إكمالها قبل بدء دورة جديدة.
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h5 class="mb-0">سجل دورات التربية</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>اسم الدورة</th>
+                            <th>تاريخ البداية</th>
+                            <th>عدد الصيصان</th>
+                            <th>السلالة</th>
+                            <th>سعر الصوص</th>
+                            <th>الحالة</th>
+                            
+                            <th>الإجراءات</th>
+
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var cycle in Model)
+                        {
+                            <tr>
+                                <td>@cycle.CycleName</td>
+
+                                <td>
+                                    @cycle.StartDate.ToString("yyyy-MM-dd")
+                                </td>
+
+                                <td>
+                                    @cycle.InitialChickCount.ToString("N0")
+                                </td>
+
+                                <td>@(cycle.Breed ?? "غير محدد")</td>
+
+                                <td>
+                                    @cycle.ChickPurchasePrice.ToString("N2")
+                                </td>
+
+                                <td>
+                                    @if (cycle.Status == "Active")
+                                    {
+                                        <span class="badge bg-success">
+                                            نشطة
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                            @cycle.Status
+                                        </span>
+                                    }
+                                </td>
+                                
+                                <td>
+                                    <a asp-controller="ProductionCycles"
+                                       asp-action="Details"
+                                       asp-route-id="@cycle.Id"
+                                       class="btn btn-sm btn-success">
+                                        تفاصيل الدورة
+                                    </a>
+                                </td>
+
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info">
+                    لم يتم تسجيل أي دورة تربية بعد.
+                </div>
+            }
+        </div>
+    </div>
+
+    <a asp-controller="Dashboard"
+       asp-action="Index"
+       class="btn btn-outline-secondary mt-3">
+        العودة للوحة التحكم
+    </a>
+
+</div>

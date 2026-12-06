@@ -1,0 +1,78 @@
+﻿@model Dawajen.ViewModels.CashVoucherCreateViewModel
+@{
+    ViewData["Title"] = Model.Type == "Receipt" ? "سند قبض" : "سند صرف";
+    var isReceipt = Model.Type == "Receipt";
+}
+
+<div class="container py-4" dir="rtl">
+    <div class="card shadow-sm border-0 rounded-4 mx-auto" style="max-width:820px">
+        <div class="card-header p-4 text-white" style="background:linear-gradient(125deg,#14532d,#15803d)">
+            <h3 class="mb-1 fw-bold">@(isReceipt ? "سند قبض جديد" : "سند صرف جديد")</h3>
+            <div class="opacity-75">سيُنشأ القيد اليومي مباشرة عند الاعتماد</div>
+        </div>
+        <div class="card-body p-4">
+            <div class="alert alert-info">
+                @(isReceipt ? "من حـ/ الصندوق أو البنك إلى حـ/ الحساب المقابل" : "من حـ/ الحساب المقابل إلى حـ/ الصندوق أو البنك")
+            </div>
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <input asp-for="Type" type="hidden" />
+                <input asp-for="IdempotencyKey" type="hidden" />
+                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="VoucherDate" class="form-label fw-bold">التاريخ</label>
+                        <input asp-for="VoucherDate" type="date" class="form-control" />
+                        <span asp-validation-for="VoucherDate" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Amount" class="form-label fw-bold">المبلغ (₪)</label>
+                        <input asp-for="Amount" type="number" min="0.01" step="0.01" class="form-control" />
+                        <span asp-validation-for="Amount" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="MoneyAccountId" class="form-label fw-bold">الصندوق أو الحساب البنكي</label>
+                        <select asp-for="MoneyAccountId" asp-items="Model.MoneyAccounts" class="form-select">
+                            <option value="0">اختر الصندوق / البنك</option>
+                        </select>
+                        <span asp-validation-for="MoneyAccountId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="CounterAccountingAccountId" class="form-label fw-bold">الحساب المقابل</label>
+                        <select asp-for="CounterAccountingAccountId" asp-items="Model.CounterAccounts" class="form-select">
+                            <option value="0">اختر الحساب من شجرة الحسابات</option>
+                        </select>
+                        <span asp-validation-for="CounterAccountingAccountId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="PartyId" class="form-label fw-bold">@(isReceipt ? "العميل" : "المورد") (اختياري)</label>
+                        <select asp-for="PartyId" asp-items="Model.Parties" class="form-select">
+                            <option value="">بدون جهة محددة</option>
+                        </select>
+                        <span asp-validation-for="PartyId" class="text-danger"></span>
+                        <div class="form-text">عند اختيار جهة، استخدم حساب ذمم @(isReceipt ? "العملاء 1140" : "الموردين 2110").</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ExternalReference" class="form-label fw-bold">رقم مرجع خارجي (اختياري)</label>
+                        <input asp-for="ExternalReference" class="form-control" maxlength="100" />
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Description" class="form-label fw-bold">البيان</label>
+                        <textarea asp-for="Description" rows="3" maxlength="500" class="form-control"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-success fw-bold py-2">اعتماد السند وترحيل القيد</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">العودة للسندات</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

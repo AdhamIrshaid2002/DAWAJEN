@@ -1,0 +1,186 @@
+@model Dawajen.ViewModels.CycleInsightsViewModel
+@{
+    ViewData["Title"] = "تحليل دورة التربية";
+    var mortalityPercent = Model.InitialChicks > 0 ? 100m * Model.TotalMortality / Model.InitialChicks : 0m;
+}
+<style>
+.ci-page{direction:rtl;color:#20392d;font-family:'Segoe UI',Tahoma,sans-serif}
+.ci-head{padding:26px 28px;background:linear-gradient(110deg,#103c2e,#197648);color:#fff;border-radius:20px;margin-bottom:20px}
+.ci-head h1{font-size:1.6rem;font-weight:800;margin-bottom:7px}
+.ci-head p{color:#d8efdf;margin:0}
+.ci-card{background:#fff;border:1px solid #dfebe3;border-radius:17px;padding:22px;margin-bottom:18px;box-shadow:0 6px 20px #123d2510}
+.ci-label{color:#607367;font-size:.85rem}.ci-num{font-size:1.45rem;color:#115d37;font-weight:800;display:block;margin-top:8px}
+.ci-section{color:#175e39;font-size:1.08rem;font-weight:800;margin-bottom:14px}
+.ci-note{background:#fff9e8;border:1px solid #eee0ae;border-radius:12px;padding:14px;color:#715c23;font-size:.9rem}
+.ci-page .table thead th{color:#416c54;background:#eff7f1;white-space:nowrap}
+.ci-page .table td{vertical-align:middle}
+@@media print{.ci-no-print{display:none!important}.ci-page{padding:0!important}.ci-card{box-shadow:none;break-inside:avoid}.ci-head{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+<div class="container py-4 ci-page">
+    @if (Model.CycleId.HasValue)
+    {
+        <div class="row g-3 my-3" dir="rtl">
+            <div class="col-md-4"><div class="bg-white border rounded-4 p-3"><div class="text-muted small">الطيور المباعة من فواتير معتمدة</div><strong class="h4 text-success">@Model.SoldBirds.ToString("N0")</strong></div></div>
+            <div class="col-md-4"><div class="bg-white border rounded-4 p-3"><div class="text-muted small">الطيور المتبقية بعد النفوق والبيع</div><strong class="h4 text-success">@Model.RemainingBirds.ToString("N0")</strong></div></div>
+            <div class="col-md-4"><div class="bg-white border rounded-4 p-3"><div class="text-muted small">الطيور النافقة</div><strong class="h4">@Model.TotalMortality.ToString("N0")</strong></div></div>
+        </div>
+        <p class="small text-muted" dir="rtl">يُحتسب البيع من بنود «دجاج حي من دورة التربية» في الفواتير المُرحّلة فقط. لا يشمل مبيعات الدجاج المسجلة قبل تفعيل هذا النوع من البنود.</p>
+    }
+
+    <div class="ci-head">
+        <h1>تحليل دورة التربية</h1>
+        <p>تقرير تشغيلي يعتمد على الفواتير المُرحّلة وحركات المخزون والنفوق وقياسات النمو — لا يغيّر الأرصدة المالية.</p>
+    </div>
+    <div class="ci-card ci-no-print">
+        <form asp-controller="CycleInsights" asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label for="cycleId" class="form-label fw-bold">دورة التربية</label>
+                <select id="cycleId" name="cycleId" class="form-select" required>
+                    @foreach(var cycle in Model.Cycles)
+                    {
+                        <option value="@cycle.Value" selected="@(Model.CycleId?.ToString() == cycle.Value)">@cycle.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button class="btn btn-success" type="submit">عرض التقرير</button>
+                <button class="btn btn-outline-success" type="button" onclick="window.print()">طباعة / PDF</button>
+            </div>
+        </form>
+    </div>
+    @if (!Model.CycleId.HasValue)
+    {
+        <div class="ci-card">لا توجد دورة تربية مسجلة لهذا البركس بعد.</div>
+    }
+    else
+    {
+        <div class="ci-card">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div><h2 class="ci-section mb-1">@Model.CycleName</h2><span class="ci-label">الحالة: @Model.CycleStatus</span></div>
+                <span class="badge bg-success">تقرير الدورة #@Model.CycleId</span>
+            </div>
+        </div>
+        <div class="row g-3 mb-2">
+            <div class="col-6 col-lg-3"><div class="ci-card h-100"><span class="ci-label">إيرادات فواتير البيع</span><span class="ci-num">@Model.SalesTotal.ToString("N2") ₪</span><small>@Model.SaleInvoices فاتورة مرحّلة</small></div></div>
+            <div class="col-6 col-lg-3"><div class="ci-card h-100"><span class="ci-label">قيمة فواتير الشراء</span><span class="ci-num">@Model.PurchasesTotal.ToString("N2") ₪</span><small>@Model.PurchaseInvoices فاتورة مرحّلة</small></div></div>
+            <div class="col-6 col-lg-3"><div class="ci-card h-100"><span class="ci-label">الصيصان عند بدء الدورة</span><span class="ci-num">@Model.InitialChicks.ToString("N0")</span><small>عدد أولي</small></div></div>
+            <div class="col-6 col-lg-3"><div class="ci-card h-100"><span class="ci-label">النفوق المُسجل</span><span class="ci-num">@Model.TotalMortality.ToString("N0")</span><small>@mortalityPercent.ToString("N2")% من العدد الأولي</small></div></div>
+        </div>
+        <div class="ci-note mb-3">
+            <strong>مهم:</strong> عدد الطيور بعد النفوق (@Model.RemainingBirds.ToString("N0")) لا يخصم الطيور المباعة أو المنقولة؛ لذلك ليس بالضرورة الرصيد الحي الحالي. وقيمة الشراء ليست تكلفة مستهلكة، فلا تطرحها مباشرة من الإيراد مع تكلفة صرف المخزون.
+        </div>
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="ci-card h-100">
+                    <h3 class="ci-section">تكلفة حركة المخزون المسجلة</h3>
+                    <div class="d-flex justify-content-between mb-3"><span>قيمة الوارد للمخزون</span><strong>@Model.StockReceiptValue.ToString("N2") ₪</strong></div>
+                    <div class="d-flex justify-content-between"><span>تكلفة الصادر حسب متوسط التكلفة</span><strong>@Model.StockIssueCost.ToString("N2") ₪</strong></div>
+                    <hr/>
+                    <p class="ci-label mb-0">تُعرض للتتبع التشغيلي فقط. صرف الدجاج بغرض البيع قد يتطلب معالجة منفصلة لتكلفة البضاعة المباعة.</p>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="ci-card h-100">
+                    <h3 class="ci-section">أحدث قياس للنمو</h3>
+                    @if (Model.Growth.Count > 0)
+                    {
+                        var last = Model.Growth[Model.Growth.Count - 1];
+                        <div class="d-flex justify-content-between mb-3"><span>تاريخ القياس</span><strong>@last.Date.ToString("yyyy-MM-dd")</strong></div>
+                        <div class="d-flex justify-content-between mb-3"><span>متوسط الوزن</span><strong>@last.AverageWeightKg.ToString("N3") كغم</strong></div>
+                        <div class="d-flex justify-content-between"><span>عدد أفراد العينة</span><strong>@last.SampleSize.ToString("N0")</strong></div>
+                    }
+                    else { <p class="text-muted mb-0">لا توجد قياسات نمو مسجلة.</p> }
+                </div>
+            </div>
+        </div>
+        <div class="ci-card">
+            <h3 class="ci-section">تفصيل المشتريات وتصنيف المصاريف</h3>
+            <div class="row g-3 mb-3">
+                <div class="col-md-4"><div class="p-3 rounded-3 bg-light"><span class="ci-label">بنود مشتريات مرتبطة بالمخزون</span><strong class="ci-num">@Model.InventoryPurchaseLines.ToString("N2") ₪</strong></div></div>
+                <div class="col-md-4"><div class="p-3 rounded-3 bg-light"><span class="ci-label">بنود شراء خدمات / غير مخزنية</span><strong class="ci-num">@Model.NonInventoryPurchaseLines.ToString("N2") ₪</strong></div></div>
+                <div class="col-md-4"><div class="p-3 rounded-3 bg-light"><span class="ci-label">بنود مصنّفة على الدورة</span><strong class="ci-num">@Model.CategorizedPurchases.ToString("N2") ₪</strong></div></div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>التصنيف</th><th>عدد البنود</th><th>قيمة البنود المصنفة</th></tr></thead>
+                    <tbody>
+                    @foreach (var category in Model.ExpenseCategories)
+                    {
+                        <tr><td>@(category.Category switch { "Feed" => "أعلاف", "Medicine" => "أدوية", "Energy" => "طاقة وكهرباء", "Labor" => "أجور", "Chicks" => "صيصان", _ => "أخرى" })</td><td>@category.Count</td><td>@category.Amount.ToString("N2") ₪</td></tr>
+                    }
+                    @if (Model.ExpenseCategories.Count == 0)
+                    { <tr><td colspan="3" class="text-muted">لا توجد بنود مشتريات مصنفة لهذه الدورة.</td></tr> }
+                    </tbody>
+                </table>
+            </div>
+            <div class="ci-note">
+                قيمة «البنود المصنفة» ليست مصروفاً إضافياً؛ هي تصنيف لفواتير شراء مُرحّلة، وقد تشمل أعلافاً ما زالت بالمخزون. كما يمكن أن تشمل بنوداً من فواتير لا تحمل رقم الدورة ولكنها مصنفة عليها. لا تجمع هذه القيم ولا تخصمها كلها من الإيرادات لحساب الربح.
+            </div>
+        </div>
+        <div class="ci-card">
+            <h3 class="ci-section">المنتجات المباعة حسب بنود الفواتير</h3>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>البيان</th><th>الوحدة</th><th>الكمية</th><th>إجمالي المبيعات</th></tr></thead>
+                    <tbody>
+                        @foreach(var line in Model.SaleItems)
+                        {<tr><td>@line.Description</td><td>@line.Unit</td><td>@line.Quantity.ToString("N3")</td><td>@line.Value.ToString("N2") ₪</td></tr>}
+                        @if (Model.SaleItems.Count == 0) {<tr><td colspan="4" class="text-muted">لا توجد فواتير بيع مُرحّلة مرتبطة بهذه الدورة.</td></tr>}
+                    </tbody>
+                </table>
+            </div>
+            <p class="ci-label mb-0">تُجمع الكميات لكل بيان ووحدة، ولا يتم اعتبار جميع البنود طيوراً؛ فقد تتضمن خدمات أو منتجات أخرى.</p>
+        </div>
+        <div class="ci-card">
+            <h3 class="ci-section">الفواتير المُرحّلة المرتبطة بالدورة</h3>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>رقم الفاتورة</th><th>التاريخ</th><th>النوع</th><th>الجهة</th><th>المبلغ</th><th class="ci-no-print">التفاصيل</th></tr></thead>
+                    <tbody>
+                        @foreach(var invoice in Model.Invoices)
+                        {
+                            <tr><td>@invoice.Number</td><td>@invoice.Date.ToString("yyyy-MM-dd")</td><td>@(invoice.Type=="Sale"?"بيع":"شراء")</td><td>@invoice.Party</td><td>@invoice.Total.ToString("N2") ₪</td><td class="ci-no-print"><a asp-controller="Invoices" asp-action="Details" asp-route-id="@invoice.Id" class="btn btn-sm btn-outline-success">عرض</a></td></tr>
+                        }
+                        @if (Model.Invoices.Count == 0) {<tr><td colspan="6" class="text-muted">لا توجد فواتير مُرحّلة مرتبطة بهذه الدورة.</td></tr>}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="ci-card">
+            <h3 class="ci-section">حركات المخزون المرتبطة بالدورة</h3>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>التاريخ</th><th>الصنف</th><th>الحركة</th><th>الكمية</th><th>القيمة</th><th>مصدر الحركة</th></tr></thead>
+                    <tbody>
+                        @foreach(var move in Model.StockMoves)
+                        {<tr><td>@move.Date.ToString("yyyy-MM-dd")</td><td>@move.Name</td><td>@(move.Kind=="Receipt"?"وارد":"صادر")</td><td>@move.Quantity.ToString("N3") @move.Unit</td><td>@move.Value.ToString("N2") ₪</td><td>@(move.InvoiceLineId.HasValue ? "مرتبط ببند فاتورة" : "حركة مستقلة")</td></tr>}
+                        @if(Model.StockMoves.Count==0) {<tr><td colspan="6" class="text-muted">لا توجد حركات مخزون مرتبطة بهذه الدورة.</td></tr>}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="ci-card h-100">
+                    <h3 class="ci-section">سجل النفوق</h3>
+                    <div class="table-responsive"><table class="table"><thead><tr><th>التاريخ</th><th>النافق</th></tr></thead><tbody>
+                        @foreach(var m in Model.Mortality) {<tr><td>@m.Date.ToString("yyyy-MM-dd")</td><td>@m.Count</td></tr>}
+                        @if(Model.Mortality.Count==0){<tr><td colspan="2" class="text-muted">لا توجد قيود نفوق.</td></tr>}
+                    </tbody></table></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="ci-card h-100">
+                    <h3 class="ci-section">سجل قياسات النمو</h3>
+                    <div class="table-responsive"><table class="table"><thead><tr><th>التاريخ</th><th>متوسط الوزن</th><th>العلف المسجل</th></tr></thead><tbody>
+                        @foreach(var m in Model.Growth) {<tr><td>@m.Date.ToString("yyyy-MM-dd")</td><td>@m.AverageWeightKg.ToString("N3") كغم</td><td>@m.FeedUsedKg.ToString("N3") كغم</td></tr>}
+                        @if(Model.Growth.Count==0){<tr><td colspan="3" class="text-muted">لا توجد قياسات.</td></tr>}
+                    </tbody></table></div>
+                </div>
+            </div>
+        </div>
+        <div class="ci-note mb-3">
+            <strong>ملاحظة محاسبية:</strong> هذا تقرير ربط ومتابعة تشغيلية، وليس قائمة أرباح وخسائر نهائية. لا يحتسب النقد المقبوض كإيراد إضافي ولا يحسب الشيك المعلّق نقداً، ولا يجمع قيمة مشتريات المخزون مع تكلفة استهلاكه كمصروف واحد. صافي الربح الدقيق يحتاج سياسة تكلفة مخزون وتسوية تكلفة الدجاج المباع.
+        </div>
+    }
+</div>

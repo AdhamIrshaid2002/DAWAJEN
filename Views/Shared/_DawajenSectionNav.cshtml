@@ -1,0 +1,172 @@
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+}
+<nav class="dj-sectionbar" aria-label="إجراءات القسم">
+    @if (ctrl == "Invoices")
+    {
+        <span class="dj-section-name">الفواتير</span>
+        <div class="dj-section-actions">
+            <a asp-controller="Invoices" asp-action="Index">كل الفواتير</a>
+            <a asp-controller="Invoices" asp-action="Create" asp-route-type="Sale">فاتورة بيع</a>
+            <a asp-controller="Invoices" asp-action="Create" asp-route-type="Purchase">فاتورة شراء</a>
+            <a asp-controller="Invoices" asp-action="Index" asp-route-type="Sale">المبيعات</a>
+            <a asp-controller="Invoices" asp-action="Index" asp-route-type="Purchase">المشتريات</a>
+        </div>
+    }
+    @if (ctrl == "FarmOperations")
+    {
+        <span class="dj-section-name">المخزون والتشغيل</span>
+        <div class="dj-section-actions">
+            <a asp-controller="FarmOperations" asp-action="Index">الأصناف</a>
+            <a asp-controller="FarmOperations" asp-action="Item">صنف جديد</a>
+            <a asp-controller="FarmOperations" asp-action="Movement">حركة مخزون</a>
+            <a asp-controller="FarmOperations" asp-action="Movements">سجل الحركات</a>
+            <a asp-controller="FarmOperations" asp-action="Growth">إضافة قياس نمو</a>
+            <a asp-controller="FarmOperations" asp-action="GrowthHistory">تاريخ النمو</a>
+            <a asp-controller="FarmOperations" asp-action="Reports">التقارير</a>
+            <a asp-controller="FarmOperations" asp-action="Alerts">التنبيهات</a>
+        </div>
+    }
+    @if (ctrl == "ProductionCycles")
+    {
+        <span class="dj-section-name">دورات التربية</span>
+        <div class="dj-section-actions">
+            <a asp-controller="ProductionCycles" asp-action="Index">الدورات</a>
+            <a asp-controller="ProductionCycles" asp-action="Create">دورة جديدة</a>
+            <a asp-controller="ProductionCycles" asp-action="MonthlyReport">تقرير شهري</a>
+            <a asp-controller="CycleInsights" asp-action="Index">تحليل الدورات</a>
+            <a asp-controller="CycleCost" asp-action="Index">تكلفة الدورة</a>
+        </div>
+    }
+    @if (ctrl == "Parties")
+    {
+        <span class="dj-section-name">العملاء والموردون</span>
+        <div class="dj-section-actions">
+            <a asp-controller="Parties" asp-action="Index">سجل الجهات</a>
+            <a asp-controller="Parties" asp-action="Create">جهة جديدة</a>
+            <a asp-controller="PartyOpeningBalances" asp-action="Index">الأرصدة الافتتاحية</a>
+        </div>
+    }
+    @if (ctrl == "PartyStatements")
+    {
+        <span class="dj-section-name">كشوف الجهات</span>
+        <div class="dj-section-actions">
+            <a asp-controller="Parties" asp-action="Index">الجهات</a>
+            <a asp-controller="PartyOpeningBalances" asp-action="Index">الأرصدة الافتتاحية</a>
+        </div>
+    }
+    @if (ctrl == "PartyOpeningBalances")
+    {
+        <span class="dj-section-name">الأرصدة الافتتاحية للجهات</span>
+        <div class="dj-section-actions">
+            <a asp-controller="PartyOpeningBalances" asp-action="Index">السجل</a>
+            <a asp-controller="PartyOpeningBalances" asp-action="Create">رصيد جديد</a>
+            <a asp-controller="Parties" asp-action="Index">الجهات</a>
+        </div>
+    }
+    @if (ctrl == "Cheques")
+    {
+        <span class="dj-section-name">صندوق الشيكات</span>
+        <div class="dj-section-actions">
+            <a asp-controller="Cheques" asp-action="Index">سجل الشيكات</a>
+            <a asp-controller="Cheques" asp-action="Create">شيك جديد</a>
+            <a asp-controller="CashVouchers" asp-action="Index">السندات</a>
+        </div>
+    }
+    @if (ctrl == "CashVouchers")
+    {
+        <span class="dj-section-name">سندات القبض والصرف</span>
+        <div class="dj-section-actions">
+            <a asp-controller="CashVouchers" asp-action="Index">سجل السندات</a>
+            <a asp-controller="CashVouchers" asp-action="Create">سند جديد</a>
+            <a asp-controller="MoneyAccounts" asp-action="Index">الصندوق والبنوك</a>
+        </div>
+    }
+    @if (ctrl == "MoneyAccounts")
+    {
+        <span class="dj-section-name">الصندوق والبنوك</span>
+        <div class="dj-section-actions">
+            <a asp-controller="MoneyAccounts" asp-action="Index">الحسابات</a>
+            <a asp-controller="MoneyAccounts" asp-action="Create">حساب جديد</a>
+            <a asp-controller="OpeningBalances" asp-action="Index">رصيد افتتاحي</a>
+            <a asp-controller="MoneyTransfers" asp-action="Index">تحويلات</a>
+        </div>
+    }
+    @if (ctrl == "MoneyAccountStatements")
+    {
+        <span class="dj-section-name">كشف حساب الصندوق والبنك</span>
+        <div class="dj-section-actions">
+            <a asp-controller="MoneyAccounts" asp-action="Index">الحسابات</a>
+            <a asp-controller="MoneyTransfers" asp-action="Index">التحويلات</a>
+        </div>
+    }
+    @if (ctrl == "MoneyTransfers")
+    {
+        <span class="dj-section-name">التحويلات المالية</span>
+        <div class="dj-section-actions">
+            <a asp-controller="MoneyTransfers" asp-action="Index">التحويلات</a>
+            <a asp-controller="MoneyTransfers" asp-action="Create">تحويل جديد</a>
+            <a asp-controller="MoneyAccounts" asp-action="Index">الصناديق والبنوك</a>
+        </div>
+    }
+    @if (ctrl == "OpeningBalances")
+    {
+        <span class="dj-section-name">أرصدة الصندوق والبنوك</span>
+        <div class="dj-section-actions">
+            <a asp-controller="OpeningBalances" asp-action="Index">الأرصدة</a>
+            <a asp-controller="OpeningBalances" asp-action="Create">رصيد جديد</a>
+            <a asp-controller="MoneyAccounts" asp-action="Index">الحسابات</a>
+        </div>
+    }
+    @if (ctrl == "AccountingAccounts")
+    {
+        <span class="dj-section-name">شجرة الحسابات</span>
+        <div class="dj-section-actions">
+            <a asp-controller="AccountingAccounts" asp-action="Index">الحسابات</a>
+            <a asp-controller="AccountingAccounts" asp-action="Create">حساب جديد</a>
+            <a asp-controller="JournalEntries" asp-action="Index">القيود اليومية</a>
+        </div>
+    }
+    @if (ctrl == "JournalEntries")
+    {
+        <span class="dj-section-name">القيود اليومية</span>
+        <div class="dj-section-actions">
+            <a asp-controller="JournalEntries" asp-action="Index">سجل القيود</a>
+            <a asp-controller="JournalEntries" asp-action="Create">قيد جديد</a>
+            <a asp-controller="AccountingAccounts" asp-action="Index">شجرة الحسابات</a>
+        </div>
+    }
+    @if (ctrl == "FarmExpenses")
+    {
+        <span class="dj-section-name">مصروفات الدورات</span>
+        <div class="dj-section-actions">
+            <a asp-controller="FarmExpenses" asp-action="Index">المصروفات</a>
+            <a asp-controller="ProductionCycles" asp-action="Index">الدورات</a>
+            <a asp-controller="Invoices" asp-action="Index" asp-route-type="Purchase">المشتريات</a>
+        </div>
+    }
+    @if (ctrl == "CycleInsights")
+    {
+        <span class="dj-section-name">تحليل أداء الدورات</span>
+        <div class="dj-section-actions">
+            <a asp-controller="CycleInsights" asp-action="Index">تحليل الدورات</a>
+            <a asp-controller="CycleCost" asp-action="Index">تكلفة الإنتاج</a>
+            <a asp-controller="FarmOperations" asp-action="Reports">تقارير التشغيل</a>
+            <a asp-controller="ProductionCycles" asp-action="Index">الدورات</a>
+        </div>
+    }
+    @if (ctrl == "CycleCost")
+    {
+        <span class="dj-section-name">تكلفة الإنتاج</span>
+        <div class="dj-section-actions">
+            <a asp-controller="CycleCost" asp-action="Index">تكلفة الدورة</a>
+            <a asp-controller="CycleInsights" asp-action="Index">تحليل الدورات</a>
+            <a asp-controller="FarmExpenses" asp-action="Index">المصروفات</a>
+        </div>
+    }
+</nav>
+@if (ctrl == "OperationsCenter")
+{
+    <div class="dj-sectionbar"><span class="dj-section-name">الإدارة والمراقبة</span>
+    <div class="dj-section-actions"><a asp-controller="OperationsCenter" asp-action="Index">الإشعارات</a><a asp-controller="JournalEntries" asp-action="Index">القيود</a><a asp-controller="Cheques" asp-action="Index">الشيكات</a><a asp-controller="FarmOperations" asp-action="Index">المخزون</a></div></div>
+}

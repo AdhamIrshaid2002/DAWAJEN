@@ -1,0 +1,288 @@
+﻿@model List<Dawajen.ViewModels.BarnListItemViewModel>
+
+@{
+    ViewData["Title"] = "إدارة البركسات";
+
+    int total = Model.Count;
+    int assigned = Model.Count(x => x.IsAssigned);
+    int available = Model.Count(x => x.IsActive && !x.IsAssigned);
+}
+
+<div class="container mt-4" dir="rtl">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between
+        align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+            <h2 class="fw-bold text-success">
+                إدارة بركسات DAWAJEN
+            </h2>
+            <p class="text-muted">
+                إدارة البركسات وحسابات الزبائن
+            </p>
+        </div>
+
+        <a asp-controller="Customers"
+           asp-action="Create"
+           class="btn btn-success">
+            + إضافة زبون جديد
+        </a>
+    </div>
+
+    <!-- Messages -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <!-- Statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6>إجمالي البركسات</h6>
+                    <h2>@total</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6>البركسات المخصصة</h6>
+                    <h2 class="text-success">@assigned</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6>البركسات المتاحة</h6>
+                    <h2 class="text-primary">@available</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Barn Table -->
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+            <h5 class="mb-0">قائمة البركسات والعملاء</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>رقم</th>
+                            <th>اسم البركس</th>
+                            <th>السعة</th>
+                            <th>الزبون المسؤول</th>
+                            <th>الحالة</th>
+                            <th>إدارة الحساب</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var barn in Model)
+                        {
+                            <tr>
+                                <td>@barn.Id</td>
+
+                                <td>
+                                    <strong>@barn.Name</strong>
+                                </td>
+
+                                <td>
+                                    @(barn.Capacity.HasValue
+     ? barn.Capacity.Value.ToString("N0")
+     : "مفتوحة")
+                                </td>
+
+                                <td>
+                                    @if (barn.IsAssigned)
+                                    {
+                                        <strong>
+                                            @barn.CustomerName
+                                        </strong>
+
+                                        <div class="small text-muted">
+                                            @barn.CustomerEmail
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            لا يوجد زبون
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (!barn.IsActive)
+                                    {
+                                        <span class="badge bg-secondary">
+                                            غير نشط
+                                        </span>
+                                    }
+                                    else if (!barn.IsAssigned)
+                                    {
+                                        <span class="badge bg-primary">
+                                            متاح
+                                        </span>
+                                    }
+                                    else if (barn.CustomerIsLocked)
+                                    {
+                                        <span class="badge bg-danger">
+                                            الحساب موقوف
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">
+                                            مخصص
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (!barn.IsAssigned && barn.IsActive)
+                                    {
+                                        <a asp-controller="Customers"
+                                           asp-action="Create"
+                                           asp-route-barnId="@barn.Id"
+                                           class="btn btn-sm btn-success">
+                                            تعيين زبون
+                                        </a>
+                                        <a asp-controller="Barns"
+                                           asp-action="EditCapacity"
+                                           asp-route-id="@barn.Id"
+                                           class="btn btn-outline-primary btn-sm">
+                                            تعديل السعة
+                                        </a>
+                                    }
+                                    else if (barn.IsAssigned &&
+                                             !string.IsNullOrEmpty(barn.CustomerId))
+                                    {
+                                        <div class="d-flex flex-wrap gap-2">
+
+                                            <!-- Reset Password -->
+                                            <a asp-controller="Customers"
+                                               asp-action="ResetPassword"
+                                               asp-route-userId="@barn.CustomerId"
+                                               class="btn btn-sm btn-warning">
+                                                تغيير كلمة المرور
+                                            </a>
+                                            <a asp-controller="Barns"
+                                               asp-action="EditCapacity"
+                                               asp-route-id="@barn.Id"
+                                               class="btn btn-outline-primary btn-sm">
+                                                تعديل السعة
+                                            </a>
+
+                                            <!-- Disable / Enable -->
+                                            <form asp-controller="Customers"
+                                                  asp-action="SetAccountStatus"
+                                                  method="post">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="userId"
+                                                       value="@barn.CustomerId" />
+
+                                                <input type="hidden"
+                                                       name="disable"
+                                                       value="@(barn.CustomerIsLocked ? "false" : "true")" />
+
+                                                @if (barn.CustomerIsLocked)
+                                                {
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-success">
+                                                        تفعيل الحساب
+                                                    </button>
+                                                }
+                                                else
+                                                {
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-secondary"
+                                                            onclick="return confirm('هل تريد إيقاف الحساب؟');">
+                                                        إيقاف الحساب
+                                                    </button>
+                                                }
+                                            </form>
+
+                                            <!-- Delete Customer -->
+                                            <form asp-controller="Customers"
+                                                  asp-action="Delete"
+                                                  method="post"
+                                                  onsubmit="return confirm('سيتم حذف حساب الزبون نهائياً وفك ارتباطه بالبركس. هل أنت متأكد؟');">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="userId"
+                                                       value="@barn.CustomerId" />
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-danger">
+                                                    حذف الحساب
+                                                </button>
+                                            </form>
+
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info text-center">
+                    لا توجد بركسات مسجلة في النظام.
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <!-- Logout -->
+    <form asp-controller="Account"
+          asp-action="Logout"
+          method="post"
+          class="mt-4">
+
+        @Html.AntiForgeryToken()
+
+        <button type="submit"
+                class="btn btn-outline-danger">
+            تسجيل الخروج
+        </button>
+    </form>
+
+</div>

@@ -1,0 +1,200 @@
+﻿
+
+@model Dawajen.Models.Party
+
+@{
+    ViewData["Title"] = "ملف المورد أو العميل";
+}
+
+<style>
+    .party-details {
+        direction: rtl;
+    }
+
+        .party-details .profile-header {
+            background: linear-gradient(125deg, #14532d, #15803d);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+        }
+
+        .party-details .info-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px;
+            height: 100%;
+        }
+
+        .party-details .field-label {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+
+        .party-details .field-value {
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+</style>
+
+<div class="container py-4 party-details">
+
+    <div class="profile-header mb-4">
+
+        <div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-3">
+
+            <div>
+                <h2 class="fw-bold mb-2">@Model.Name</h2>
+
+                <p class="mb-2">
+                    @(Model.CompanyName ?? "ملف طرف تجاري")
+                </p>
+
+                @if (Model.IsSupplier)
+                {
+                    <span class="badge bg-light text-success me-1">
+                        مورد
+                    </span>
+                }
+
+                @if (Model.IsCustomer)
+                {
+                    <span class="badge bg-light text-success me-1">
+                        عميل
+                    </span>
+                }
+            </div>
+
+            <a asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="btn btn-light fw-bold">
+                تعديل البيانات
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6">
+            <div class="info-card">
+                <h5 class="fw-bold text-success mb-3">
+                    معلومات التواصل
+                </h5>
+
+                <div class="mb-3">
+                    <div class="field-label">الهاتف</div>
+                    <div class="field-value">
+                        @(Model.Phone ?? "غير مسجل")
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="field-label">هاتف إضافي</div>
+                    <div class="field-value">
+                        @(Model.AlternativePhone ?? "غير مسجل")
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="field-label">البريد الإلكتروني</div>
+                    <div class="field-value">
+                        @(Model.Email ?? "غير مسجل")
+                    </div>
+                </div>
+
+                <div>
+                    <div class="field-label">العنوان</div>
+                    <div class="field-value">
+                        @(Model.Address ?? "غير مسجل")
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="info-card">
+                <h5 class="fw-bold text-success mb-3">
+                    المعلومات التجارية
+                </h5>
+
+                <div class="mb-3">
+                    <div class="field-label">الرقم الضريبي</div>
+                    <div class="field-value">
+                        @(Model.TaxNumber ?? "غير مسجل")
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="field-label">حد الائتمان</div>
+                    <div class="field-value">
+                        @Model.CreditLimit.ToString("N2") ₪
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="field-label">الحالة</div>
+
+                    <div class="field-value">
+                        @(Model.IsActive ? "فعال" : "موقوف")
+                    </div>
+                </div>
+
+                <div>
+                    <div class="field-label">الملاحظات</div>
+                    <div class="field-value">
+                        @(Model.Notes ?? "لا توجد ملاحظات")
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="info-card mb-4">
+
+        <h5 class="fw-bold text-success">
+            الحسابات والتعاملات المالية
+        </h5>
+
+        <p class="text-muted mb-0">
+            سيتم هنا عرض جميع فواتير الشراء والبيع،
+            سندات القبض والصرف، الشيكات،
+            الذمم المدينة والدائنة وكشف الحساب
+            بعد ربط الوحدات المالية بهذا الطرف.
+        </p>
+
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+
+        <a asp-action="Index"
+           class="btn btn-outline-success">
+            العودة للموردين والعملاء
+        </a>
+
+        <form asp-action="ToggleStatus"
+              asp-route-id="@Model.Id"
+              method="post"
+              onsubmit="return confirm('هل تريد تغيير حالة هذا الطرف؟');">
+
+            @Html.AntiForgeryToken()
+
+            <button type="submit"
+                    class="btn @(Model.IsActive
+                        ? "btn-outline-danger"
+                        : "btn-success")">
+                @(Model.IsActive ? "إيقاف الطرف" : "إعادة التفعيل")
+            </button>
+        </form>
+    </div>
+
+</div>

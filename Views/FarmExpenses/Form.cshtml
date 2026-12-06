@@ -1,0 +1,12 @@
+@model Dawajen.ViewModels.FarmExpenseForm
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{ViewData["Title"]="تصنيف مصروف دورة";}
+<div class="container py-4" dir="rtl"><div class="card shadow-sm border-0 rounded-4"><div class="card-body p-4"><h3 class="fw-bold text-success">تصنيف مصروف فاتورة شراء</h3>
+<div class="alert alert-info">إذا كان المصروف كهرباء أو أجور أو أدوية، سجله أولاً في فاتورة شراء مُرحّلة ثم اربط بندها بدورة التربية هنا. هذا تصنيف وليس دفعاً جديداً.</div>
+@if(TempData["Error"]!=null){<div class="alert alert-danger">@TempData["Error"]</div>}
+<form asp-action="Form" method="post">@Html.AntiForgeryToken()<input asp-for="Id" type="hidden"/><div asp-validation-summary="All" class="text-danger"></div>
+<div class="row g-3"><div class="col-md-6"><label class="form-label">دورة التربية</label><select asp-for="ProductionCycleId" asp-items="(IEnumerable<SelectListItem>)ViewBag.Cycles" class="form-select"><option value="">اختر</option></select></div>
+<div class="col-md-6"><label class="form-label">بند فاتورة الشراء المُرحّلة</label><select asp-for="InvoiceLineId" asp-items="(IEnumerable<SelectListItem>)ViewBag.Lines" class="form-select"><option value="">اختر البند</option></select></div>
+<div class="col-md-6"><label class="form-label">نوع المصروف</label><select asp-for="Category" class="form-select"><option value="Feed">علف</option><option value="Medicine">أدوية</option><option value="Energy">كهرباء ومياه</option><option value="Labor">عمالة</option><option value="Chicks">صيصان</option><option value="Other">أخرى</option></select></div>
+<div class="col-12"><label class="form-label">ملاحظات</label><textarea asp-for="Notes" rows="3" class="form-control"></textarea></div></div>
+<button class="btn btn-success mt-3">حفظ التصنيف</button> <a asp-action="Index" class="btn btn-outline-secondary mt-3">رجوع</a></form></div></div></div>

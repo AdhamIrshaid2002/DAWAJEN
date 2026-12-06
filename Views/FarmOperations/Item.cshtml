@@ -1,0 +1,13 @@
+@model Dawajen.ViewModels.StockItemForm
+@{ViewData["Title"]=Model.Id==0?"صنف جديد":"تعديل صنف";}
+<div class="container py-4" dir="rtl"><div class="card border-0 shadow-sm rounded-4"><div class="card-body p-4">
+<h3 class="text-success fw-bold mb-4">@ViewData["Title"]</h3>
+<form asp-action="Item" method="post">@Html.AntiForgeryToken()<input asp-for="Id" type="hidden"/><div asp-validation-summary="All" class="text-danger"></div>
+<div class="row g-3">
+ <div class="col-md-4"><label asp-for="Code" class="form-label">رمز الصنف</label><input asp-for="Code" class="form-control"/></div>
+ <div class="col-md-8"><label asp-for="Name" class="form-label">اسم الصنف</label><input asp-for="Name" class="form-control"/></div>
+ <div class="col-md-4"><label class="form-label">الفئة</label><select asp-for="Category" class="form-select"><option value="Feed">أعلاف</option><option value="Medicine">أدوية</option><option value="Chicks">صيصان</option><option value="Supplies">مستلزمات</option><option value="Other">أخرى</option></select></div>
+ <div class="col-md-4"><label class="form-label">الوحدة (مثل: كيس، كغم، عبوة)</label><input asp-for="Unit" class="form-control"/></div>
+ <div class="col-md-4"><label class="form-label">حد تنبيه نقص المخزون</label><input asp-for="MinimumQuantity" type="number" step="0.001" min="0" class="form-control"/></div>
+</div><div class="mt-4"><button class="btn btn-success">حفظ الصنف</button><a asp-action="Index" class="btn btn-outline-secondary">رجوع</a></div></form>
+</div></div></div>
